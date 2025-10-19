@@ -1,0 +1,49 @@
+<div class="cart-container">
+  <div class="cart-header">
+    <h1 class="cart-title">
+      Sepetim
+    </h1>
+  </div>
+
+  <div class="cart-content" *ngIf="items.length > 0; else emptyCart">
+    <div class="cart-items-section">
+      <!--
+      <div class="section-header">
+        <h2>Sepetinizdeki Ürünler</h2>
+        <span class="item-count-badge">{{ items.length }} ürün</span>
+      </div>
+      -->
+      
+      <div class="cart-items-list">
+        <app-cart-item 
+          *ngFor="let item of items; trackBy: trackByFn"
+          [item]="item"
+          (quantityChange)="onQuantityChange($event)"
+          (remove)="removeItem($event)">
+        </app-cart-item>
+      </div>
+
+      <!-- Sepeti Temizle Butonu: Ürünlerin hemen altında -->
+      <button class="clear-cart-btn" (click)="clearCart()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6H5H21M8 6V4C8 3.44772 8.44772 3 9 3H15C15.5523 3 16 3.44772 16 4V6M19 6V20C19 20.5523 18.5523 21 18 21H6C5.44772 21 5 20.5523 5 20V6H19ZM10 11V17M14 11V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Sepeti Temizle
+      </button>
+    </div>
+
+    <div class="cart-summary-section">
+      <app-cart-summary 
+        [items]="items"
+        [discount]="discount"
+        [total]="getTotal()"
+        [subtotal]="getTotal()"
+        (checkout)="onCheckout()">
+      </app-cart-summary>
+    </div>
+  </div>
+
+  <ng-template #emptyCart>
+    <app-empty-cart></app-empty-cart>
+  </ng-template>
+</div>

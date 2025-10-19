@@ -1,0 +1,604 @@
+<div class="checkout-container">
+  <div class="checkout-content">
+    <!-- Sol taraf - Form -->
+    <div class="checkout-form-section">
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="onSubmit()">
+        <!-- Misafir kullanıcı bilgileri -->
+        <div class="form-section modern-card" *ngIf="isGuest">
+          <div class="section-header">
+            <div class="section-title">
+              <h2><i class="fa fa-user"></i> İletişim Bilgileri</h2>
+              <p>Siparişiniz hakkında bilgi almak için</p>
+            </div>
+          </div>
+          <div formGroupName="guestInfo" class="form-group">
+            <div class="input-row">
+              <div class="input-group floating-label">
+                <input
+                  type="text"
+                  id="guestName"
+                  formControlName="name"
+                  [class.error]="guestInfoGroup.get('name')?.touched && guestInfoGroup.get('name')?.invalid"
+                  placeholder=" ">
+                <label for="guestName">Ad *</label>
+                <div class="input-icon">
+                  <i class="fa fa-user"></i>
+                </div>
+                <div class="error-message" *ngIf="guestInfoGroup.get('name')?.touched && guestInfoGroup.get('name')?.invalid">
+                  <i class="fa fa-exclamation-circle"></i>
+                  Ad alanı zorunludur
+                </div>
+              </div>
+              <div class="input-group floating-label">
+                <input
+                  type="text"
+                  id="guestSurname"
+                  formControlName="surname"
+                  [class.error]="guestInfoGroup.get('surname')?.touched && guestInfoGroup.get('surname')?.invalid"
+                  placeholder=" ">
+                <label for="guestSurname">Soyad *</label>
+                <div class="input-icon">
+                  <i class="fa fa-user"></i>
+                </div>
+                <div class="error-message" *ngIf="guestInfoGroup.get('surname')?.touched && guestInfoGroup.get('surname')?.invalid">
+                  <i class="fa fa-exclamation-circle"></i>
+                  Soyad alanı zorunludur
+                </div>
+              </div>
+            </div>
+            <div class="input-row">
+              <div class="input-group floating-label">
+                <input
+                  type="email"
+                  id="guestEmail"
+                  formControlName="email"
+                  [class.error]="guestInfoGroup.get('email')?.touched && guestInfoGroup.get('email')?.invalid"
+                  placeholder=" ">
+                <label for="guestEmail">E-posta *</label>
+                <div class="input-icon">
+                  <i class="fa fa-envelope"></i>
+                </div>
+                <div class="error-message" *ngIf="guestInfoGroup.get('email')?.touched && guestInfoGroup.get('email')?.invalid">
+                  <i class="fa fa-exclamation-circle"></i>
+                  <span *ngIf="guestInfoGroup.get('email')?.errors?.['required']">E-posta alanı zorunludur</span>
+                  <span *ngIf="guestInfoGroup.get('email')?.errors?.['email']">Geçerli bir e-posta adresi girin</span>
+                </div>
+              </div>
+              <div class="input-group floating-label">
+                <input
+                  type="tel"
+                  id="guestPhone"
+                  formControlName="phone"
+                  [class.error]="guestInfoGroup.get('phone')?.touched && guestInfoGroup.get('phone')?.invalid"
+                  placeholder=" ">
+                <label for="guestPhone">Telefon *</label>
+                <div class="input-icon">
+                  <i class="fa fa-phone"></i>
+                </div>
+                <div class="error-message" *ngIf="guestInfoGroup.get('phone')?.touched && guestInfoGroup.get('phone')?.invalid">
+                  <i class="fa fa-exclamation-circle"></i>
+                  Telefon alanı zorunludur
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Teslimat Adresi -->
+        <div class="form-section modern-card">
+          <div class="section-header">
+            <div class="section-title">
+              <h2><i class="fa fa-map-marker-alt"></i> Teslimat Adresi</h2>
+              <p>Siparişinizin teslim edileceği adres</p>
+            </div>
+          </div>
+
+          <!-- Kayıtlı kullanıcı için adres seçimi -->
+          <div *ngIf="!isGuest && userAddresses.length > 0" class="address-selection">
+            <div class="saved-addresses">
+              <h3>Kayıtlı Adreslerim</h3>
+              <div class="address-list">
+                <div
+                  class="address-item"
+                  *ngFor="let address of userAddresses"
+                  [class.selected]="checkoutForm.get('selectedAddressId')?.value === address.id">
+                  <input
+                    type="radio"
+                    [id]="'address-' + address.id"
+                    [value]="address.id"
+                    formControlName="selectedAddressId"
+                    (change)="onAddressRadioChange($event)">
+                  <label [for]="'address-' + address.id" class="address-content">
+                    <div class="address-title">{{ address.address_name }}</div>
+                    <div class="address-details">
+                      <div class="address-line">{{ address.address_line }}</div>
+                      <div class="address-line">{{ address.neighbourhood?.name || address.neighbourhood_name }}, {{ address.district?.name || address.district_name }}, {{ address.province?.name || address.province_name }}</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Adres seçimi hatası -->
+              <div class="error-message" *ngIf="!useNewAddress && checkoutForm.get('selectedAddressId')?.touched && checkoutForm.get('selectedAddressId')?.invalid">
+                <span *ngIf="checkoutForm.get('selectedAddressId')?.errors?.['addressRequired']">
+                  Lütfen bir teslimat adresi seçin.
+                </span>
+                <span *ngIf="checkoutForm.get('selectedAddressId')?.errors?.['invalidAddress']">
+                  Seçilen adres geçerli değil.
+                </span>
+              </div>
+            </div>
+
+            <div class="new-address-option">
+              <label class="checkbox-label">
+                <input
+                  type="checkbox"
+                  formControlName="useNewAddress"
+                  (change)="onAddressSelectionChange()">
+                <span>Yeni adres kullan</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Kullanıcının hiç adresi yoksa -->
+          <div *ngIf="!isGuest && userAddresses.length === 0 && !isLoadingAddresses" class="no-addresses">
+            <div class="info-message">
+              <p>Kayıtlı adresiniz bulunmuyor. Lütfen teslimat için bir adres ekleyin.</p>
+            </div>
+          </div>
+
+          <!-- Yeni adres formu -->
+          <div
+            *ngIf="isGuest || useNewAddress"
+            formGroupName="newAddress"
+            class="new-address-form">
+
+            <div class="input-row" *ngIf="!isGuest">
+              <div class="input-group">
+                <label for="addressTitle">Adres Başlığı *</label>
+                <input
+                  type="text"
+                  id="addressTitle"
+                  formControlName="address_name"
+                  placeholder="Örn: Ev, İş">
+              </div>
+            </div>
+
+            <div class="input-row">
+              <div class="input-group">
+                <label for="province">İl *</label>
+                <select
+                  id="province"
+                  formControlName="province_id"
+                  [class.error]="newAddressGroup.get('province_id')?.touched && newAddressGroup.get('province_id')?.invalid">
+                  <option value="">İl seçin</option>
+                  <option
+                    *ngFor="let province of provinces"
+                    [value]="province.id">
+                    {{ province.name }}
+                  </option>
+                </select>
+                <div class="error-message" *ngIf="newAddressGroup.get('province_id')?.touched && newAddressGroup.get('province_id')?.invalid">
+                  İl seçimi zorunludur
+                </div>
+              </div>
+              <div class="input-group">
+                <label for="district">İlçe *</label>
+                <select
+                  id="district"
+                  formControlName="district_id"
+                  [class.error]="newAddressGroup.get('district_id')?.touched && newAddressGroup.get('district_id')?.invalid"
+                  [disabled]="!newAddressGroup.get('province_id')?.value">
+                  <option value="">İlçe seçin</option>
+                  <option
+                    *ngFor="let district of districts"
+                    [value]="district.id">
+                    {{ district.name }}
+                  </option>
+                </select>
+                <div class="error-message" *ngIf="newAddressGroup.get('district_id')?.touched && newAddressGroup.get('district_id')?.invalid">
+                  İlçe seçimi zorunludur
+                </div>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="neighbourhood">Mahalle *</label>
+              <select
+                id="neighbourhood"
+                formControlName="neighbourhood_id"
+                [class.error]="newAddressGroup.get('neighbourhood_id')?.touched && newAddressGroup.get('neighbourhood_id')?.invalid"
+                [disabled]="!newAddressGroup.get('district_id')?.value">
+                <option value="">Mahalle seçin</option>
+                <option
+                  *ngFor="let neighbourhood of neighbourhoods"
+                  [value]="neighbourhood.id">
+                  {{ neighbourhood.name }}
+                </option>
+              </select>
+              <div class="error-message" *ngIf="newAddressGroup.get('neighbourhood_id')?.touched && newAddressGroup.get('neighbourhood_id')?.invalid">
+                Mahalle seçimi zorunludur
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="addressLine">Adres Detayı *</label>
+              <textarea
+                id="addressLine"
+                formControlName="address_line"
+                [class.error]="newAddressGroup.get('address_line')?.touched && newAddressGroup.get('address_line')?.invalid"
+                placeholder="Sokak, cadde, apartman adı, kat, daire no vb."
+                rows="3"></textarea>
+              <div class="error-message" *ngIf="newAddressGroup.get('address_line')?.touched && newAddressGroup.get('address_line')?.invalid">
+                Adres detayı zorunludur
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ödeme Yöntemi Seçimi -->
+        <div class="form-section modern-card payment-method-section">
+          <div class="section-header">
+            <div class="section-title">
+              <h2><i class="fa fa-credit-card"></i> Ödeme Yöntemi</h2>
+              <p>Ödeme yönteminizi seçin</p>
+            </div>
+          </div>
+
+          <div class="payment-methods">
+            <div class="payment-method-option" [class.selected]="checkoutForm.get('paymentMethod')?.value === 'cash_on_delivery'">
+              <input
+                type="radio"
+                id="cashOnDelivery"
+                name="paymentMethod"
+                value="cash_on_delivery"
+                formControlName="paymentMethod"
+                (change)="onPaymentMethodChange()">
+              <label for="cashOnDelivery" class="payment-method-label">
+                <div class="custom-radio"></div>
+                <div class="payment-icon">
+                  <i class="fa fa-money-bill-wave"></i>
+                </div>
+                <div class="payment-details">
+                  <div class="payment-title">Kapıda Ödeme</div>
+                  <div class="payment-description">Siparişinizi teslim alırken ödeyin</div>
+                </div>
+                <div class="payment-checkmark" *ngIf="checkoutForm.get('paymentMethod')?.value === 'cash_on_delivery'">
+                  <i class="fa fa-check"></i>
+                </div>
+              </label>
+            </div>
+
+            <div class="payment-method-option" [class.selected]="checkoutForm.get('paymentMethod')?.value === 'credit_card'">
+              <input
+                type="radio"
+                id="creditCard"
+                name="paymentMethod"
+                value="credit_card"
+                formControlName="paymentMethod"
+                (change)="onPaymentMethodChange()">
+              <label for="creditCard" class="payment-method-label">
+                <div class="custom-radio"></div>
+                <div class="payment-icon">
+                  <i class="fa fa-credit-card"></i>
+                </div>
+                <div class="payment-details">
+                  <div class="payment-title">Kartla Ödeme</div>
+                  <div class="payment-description">Güvenli online ödeme</div>
+                </div>
+                <div class="payment-checkmark" *ngIf="checkoutForm.get('paymentMethod')?.value === 'credit_card'">
+                  <i class="fa fa-check"></i>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kartla Ödeme Simülasyonu -->
+        <div class="form-section modern-card payment-section" *ngIf="selectedPaymentMethod === 'credit_card'">
+          <div class="section-header">
+            <div class="section-title">
+              <h2><i class="fa fa-credit-card"></i> Kart Bilgileri</h2>
+              <p>Güvenli ödeme için kart bilgilerinizi girin</p>
+            </div>
+          </div>
+
+          <div class="card-payment-modern">
+            <!-- Kart Görselleştirme -->
+            <div class="card-form-section">
+              <div class="card-visual-container">
+                <div class="card-visual">
+                  <div class="card-bg-pattern"></div>
+                  <div class="card-type-logo">
+                    <i class="fab fa-cc-visa" *ngIf="getCardType() === 'visa'"></i>
+                    <i class="fab fa-cc-mastercard" *ngIf="getCardType() === 'mastercard'"></i>
+                    <i class="fa fa-credit-card" *ngIf="getCardType() === 'unknown'"></i>
+                  </div>
+                  <div class="card-chip"></div>
+                  <div class="card-number">{{ formatDisplayCardNumber(checkoutForm.get('cardNumber')?.value) || '•••• •••• •••• ••••' }}</div>
+                  <div class="card-details">
+                    <div class="card-holder">
+                      <div class="label">Kart Sahibi</div>
+                      <div class="value">{{ checkoutForm.get('cardHolder')?.value || 'AD SOYAD' }}</div>
+                    </div>
+                    <div class="card-expiry">
+                      <div class="label">Son Kullanma</div>
+                      <div class="value">{{ checkoutForm.get('cardExpiry')?.value || 'AA/YY' }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Kart Form Alanları -->
+              <div class="card-fields">
+                <div class="input-group card-input-group">
+                  <label for="cardHolder">Kart Üzerindeki İsim *</label>
+                  <div class="input-wrapper">
+                    <input
+                      type="text"
+                      id="cardHolder"
+                      formControlName="cardHolder"
+                      maxlength="32"
+                      placeholder=""
+                      [class.error]="checkoutForm.get('cardHolder')?.touched && checkoutForm.get('cardHolder')?.invalid">
+                    <div class="input-icon">
+                      <i class="fa fa-user"></i>
+                    </div>
+                  </div>
+                  <div class="error-message" *ngIf="checkoutForm.get('cardHolder')?.touched && checkoutForm.get('cardHolder')?.invalid">
+                    <i class="fa fa-exclamation-circle"></i>
+                    İsim ve soyisim zorunlu
+                  </div>
+                </div>
+
+                <div class="input-group card-input-group">
+                  <label for="cardNumber">Kart Numarası *</label>
+                  <div class="input-wrapper">
+                    <input
+                      type="text"
+                      id="cardNumber"
+                      formControlName="cardNumber"
+                      maxlength="19"
+                      placeholder=""
+                      (input)="formatCardNumber($event)"
+                      [class.error]="checkoutForm.get('cardNumber')?.touched && checkoutForm.get('cardNumber')?.invalid">
+                    <div class="input-icon">
+                      <i class="fa fa-credit-card"></i>
+                    </div>
+                  </div>
+                  <div class="error-message" *ngIf="checkoutForm.get('cardNumber')?.touched && checkoutForm.get('cardNumber')?.invalid">
+                    <i class="fa fa-exclamation-circle"></i>
+                    Kart numarası zorunlu ve 16 haneli olmalıdır
+                  </div>
+                </div>
+
+                <div class="input-row">
+                  <div class="input-group card-input-group">
+                    <label for="cardExpiry">Son Kullanma Tarihi *</label>
+                    <div class="input-wrapper">
+                      <input
+                        type="text"
+                        id="cardExpiry"
+                        formControlName="cardExpiry"
+                        maxlength="5"
+                        placeholder=""
+                        (input)="formatCardExpiry($event)"
+                        [class.error]="checkoutForm.get('cardExpiry')?.touched && checkoutForm.get('cardExpiry')?.invalid">
+                      <div class="input-icon">
+                        <i class="fa fa-calendar"></i>
+                      </div>
+                    </div>
+                    <div class="error-message" *ngIf="checkoutForm.get('cardExpiry')?.touched && checkoutForm.get('cardExpiry')?.invalid">
+                      <i class="fa fa-exclamation-circle"></i>
+                      Geçerli bir tarih girin (AA/YY)
+                    </div>
+                  </div>
+
+                  <div class="input-group card-input-group cvv-group">
+                    <label for="cardCvv">CVV *</label>
+                    <div class="input-wrapper">
+                      <input
+                        type="password"
+                        id="cardCvv"
+                        formControlName="cardCvv"
+                        maxlength="3"
+                        placeholder=""
+                        [class.error]="checkoutForm.get('cardCvv')?.touched && checkoutForm.get('cardCvv')?.invalid">
+                      <div class="input-icon">
+                        <i class="fa fa-lock"></i>
+                      </div>
+                      <div class="cvv-help" title="Kartınızın arkasındaki 3 haneli güvenlik kodu">
+                        <i class="fa fa-question-circle"></i>
+                      </div>
+                    </div>
+                    <div class="error-message" *ngIf="checkoutForm.get('cardCvv')?.touched && checkoutForm.get('cardCvv')?.invalid">
+                      <i class="fa fa-exclamation-circle"></i>
+                      CVV zorunlu ve 3 haneli olmalıdır
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Taksit Seçenekleri -->
+            <div class="installment-options">
+              <h4><i class="fa fa-credit-card"></i> Taksit Seçenekleri</h4>
+              <div class="installment-list">
+                <label class="installment-option" [class.selected]="selectedInstallment === 1">
+                  <input type="radio"
+                         name="installment"
+                         [value]="1"
+                         [checked]="selectedInstallment === 1"
+                         (change)="onInstallmentChange(1)">
+                  <div class="installment-info">
+                    <div class="months">Tek Çekim</div>
+                    <div class="monthly-payment">{{ total | currency:'TRY':'symbol':'1.2-2' }}</div>
+                    <div class="total-amount">Toplam: {{ total | currency:'TRY':'symbol':'1.2-2' }}</div>
+                  </div>
+                </label>
+                <label class="installment-option" [class.selected]="selectedInstallment === 3">
+                  <input type="radio"
+                         name="installment"
+                         [value]="3"
+                         [checked]="selectedInstallment === 3"
+                         (change)="onInstallmentChange(3)">
+                  <div class="installment-info">
+                    <div class="months">3 Taksit</div>
+                    <div class="monthly-payment">{{ (total / 3) | currency:'TRY':'symbol':'1.2-2' }} x 3</div>
+                    <div class="total-amount">Toplam: {{ total | currency:'TRY':'symbol':'1.2-2' }}</div>
+                  </div>
+                </label>
+                <label class="installment-option" [class.selected]="selectedInstallment === 6">
+                  <input type="radio"
+                         name="installment"
+                         [value]="6"
+                         [checked]="selectedInstallment === 6"
+                         (change)="onInstallmentChange(6)">
+                  <div class="installment-info">
+                    <div class="months">6 Taksit</div>
+                    <div class="monthly-payment">{{ (total / 6) | currency:'TRY':'symbol':'1.2-2' }} x 6</div>
+                    <div class="total-amount">Toplam: {{ total | currency:'TRY':'symbol':'1.2-2' }}</div>
+                  </div>
+                </label>
+                <label class="installment-option" [class.selected]="selectedInstallment === 9">
+                  <input type="radio"
+                         name="installment"
+                         [value]="9"
+                         [checked]="selectedInstallment === 9"
+                         (change)="onInstallmentChange(9)">
+                  <div class="installment-info">
+                    <div class="months">9 Taksit</div>
+                    <div class="monthly-payment">{{ (total / 9) | currency:'TRY':'symbol':'1.2-2' }} x 9</div>
+                    <div class="total-amount">Toplam: {{ total | currency:'TRY':'symbol':'1.2-2' }}</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Terms and Conditions -->
+        <div class="form-section modern-card terms-section">
+          <label class="checkbox-container">
+            <input type="checkbox" formControlName="acceptTerms">
+            <span class="checkmark"></span>
+            <span class="terms-text">
+              <a href="#" target="_blank">Kullanım Koşulları</a>'nı ve <a href="#" target="_blank">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.
+            </span>
+          </label>
+          <label class="checkbox-container">
+            <input type="checkbox" formControlName="acceptMarketing">
+            <span class="checkmark"></span>
+            <span class="terms-text">
+              Kampanya ve fırsat bilgilerinden haberdar olmak istiyorum.
+            </span>
+          </label>
+        </div>
+
+        <!-- Sipariş özeti ve buton -->
+        <div class="form-actions">
+          <div class="action-summary">
+            <div class="total-summary">
+              <div class="total-line">
+                <span class="total-label">Ödenecek Tutar:</span>
+                <span class="total-amount">{{ total | currency:'TRY':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="installment-info" *ngIf="selectedInstallment && selectedInstallment > 1">
+                <span class="installment-text">{{ selectedInstallment }} Taksit x {{ (total / selectedInstallment) | currency:'TRY':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="submit-btn modern-payment-btn"
+            [disabled]="isSubmitting || isLoadingAddresses || (!isGuest && userAddresses.length === 0 && !useNewAddress) || checkoutForm.invalid">
+            <div class="btn-content">
+              <div class="loading-spinner" *ngIf="isSubmitting"></div>
+              <div class="btn-text">
+                <span class="btn-main-text" *ngIf="!isSubmitting">Ödemeyi Tamamla</span>
+                <span class="btn-main-text" *ngIf="isSubmitting">İşleniyor...</span>
+                <span class="btn-sub-text" *ngIf="isSubmitting">Lütfen bekleyin</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Sağ taraf - Sipariş özeti -->
+    <div class="order-summary-section">
+      <div class="order-summary modern-card">
+        <div class="summary-header">
+          <h2><i class="fa fa-shopping-bag"></i> Sipariş Özeti</h2>
+          <div class="item-count">{{ cartItems.length }} ürün</div>
+        </div>
+
+        <div class="cart-items">
+          <div class="cart-item" *ngFor="let item of cartItems; let i = index">
+            <div class="item-image">
+              <img
+                [src]="item.product.product_images?.[0]?.image_url || '/assets/product-placeholder.svg'"
+                [alt]="item.product.name"
+                loading="lazy">
+              <div class="item-badge">{{ i + 1 }}</div>
+            </div>
+            <div class="item-details">
+              <h3>{{ item.product.name }}</h3>
+              <p *ngIf="item.variant.attributes" class="variant-info">
+                <span *ngFor="let attr of item.variant.attributes | keyvalue; let last = last">
+                  {{ attr.key }}: {{ attr.value }}<span *ngIf="!last">, </span>
+                </span>
+              </p>
+              <div class="item-meta">
+                <span class="item-quantity">
+                  <i class="fa fa-times"></i> {{ item.quantity }}
+                </span>
+                <div class="item-pricing">
+                  <span *ngIf="hasDiscount(item.variant)" class="item-original-price">
+                    {{ item.variant.price | currency:'TRY':'symbol':'1.2-2' }}
+                  </span>
+                  <span class="item-unit-price" [class.discounted]="hasDiscount(item.variant)">
+                    {{ getEffectivePrice(item.variant) | currency:'TRY':'symbol':'1.2-2' }}
+                    <span *ngIf="getDiscountRate(item.variant) > 0" class="discount-rate">(%{{ getDiscountRate(item.variant) }})</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div class="item-price">
+              <div class="price-amount">{{ (getEffectivePrice(item.variant) * item.quantity) | currency:'TRY':'symbol':'1.2-2' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="price-breakdown">
+          <div class="breakdown-item">
+            <span class="breakdown-label">Ara Toplam:</span>
+            <span class="breakdown-value">{{ subtotal | currency:'TRY':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="breakdown-item">
+            <span class="breakdown-label">
+              <i class="fa fa-shipping-fast"></i> Kargo:
+            </span>
+            <span class="breakdown-value">
+              <span *ngIf="shippingFee > 0">{{ shippingFee | currency:'TRY':'symbol':'1.2-2' }}</span>
+              <span *ngIf="shippingFee === 0" class="free-shipping">BEDAVA</span>
+            </span>
+          </div>
+          <div class="breakdown-item discount" *ngIf="discount && discount > 0">
+            <span class="breakdown-label">
+              <i class="fa fa-tag"></i> İndirim:
+            </span>
+            <span class="breakdown-value discount-amount">-{{ discount | currency:'TRY':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="breakdown-item total">
+            <span class="breakdown-label">Toplam:</span>
+            <span class="breakdown-value">{{ total | currency:'TRY':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

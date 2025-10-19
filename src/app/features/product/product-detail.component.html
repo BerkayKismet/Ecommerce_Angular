@@ -1,0 +1,411 @@
+<div class="product-detail-grid">
+  <div class="product-detail-left">
+    <ng-container *ngIf="product$ | async as product; else loading">
+      <div class="product-image-slider">
+        <img [src]="productImages[currentImageIndex]?.image_url"
+             [alt]="productImages[currentImageIndex]?.alt_text || product.name"
+             class="slider-main-image" />
+        <div class="product-thumbnails-row" *ngIf="productImages.length > 1">
+          <button class="slider-arrow left" (click)="prevImage()" type="button">&#8592;</button>
+          <div class="product-thumbnails">
+            <img *ngFor="let img of productImages; let i = index"
+                 [src]="img.image_url"
+                 [alt]="img.alt_text || product.name"
+                 [class.selected]="i === currentImageIndex"
+                 (click)="currentImageIndex = i"
+                 class="thumbnail-image" />
+          </div>
+          <button class="slider-arrow right" (click)="nextImage()" type="button">&#8594;</button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+  <div class="product-detail-right">
+    <ng-container *ngIf="product$ | async as product; else loading">
+      <h2 class="product-title">{{ product.name }}</h2>
+
+      <!-- Category Breadcrumb -->
+      <div class="category-breadcrumb" *ngIf="categoryBreadcrumb.length > 0">
+        <span class="breadcrumb-item home" (click)="navigateToHome()">Anasayfa</span>
+        <span class="breadcrumb-separator">></span>
+        <ng-container *ngFor="let category of categoryBreadcrumb; let i = index">
+          <span
+            class="breadcrumb-item category"
+            (click)="navigateToCategory(category.id)"
+            [class.current]="i === categoryBreadcrumb.length - 1">
+            {{ category.name }}
+          </span>
+          <span class="breadcrumb-separator" *ngIf="i < categoryBreadcrumb.length - 1">></span>
+        </ng-container>
+      </div>
+      <div *ngIf="variants.length > 0" class="variant-section">
+        <ng-container *ngIf="variants.length === 1; else multiVariant">
+          <div class="variant-info">
+            <p *ngFor="let key of attributeKeys">
+              <strong>{{ key | titlecase }}:</strong> {{ variants[0].attributes?.[key] || '-' }}
+            </p>
+            <div class="variant-price-container">
+              <p class="variant-price original-price" *ngIf="variants[0].sale_price && variants[0].price && variants[0].sale_price < variants[0].price">
+                <span>Eski Fiyat:</span>
+                <span>{{ variants[0].price | number:'1.2-2' }} TL</span>
+              </p>
+              <div class="price-row">
+                <p class="variant-price current-price" [class.discounted]="variants[0].sale_price && variants[0].price && variants[0].sale_price < variants[0].price">
+                  <span>{{ (variants[0].sale_price && variants[0].price && variants[0].sale_price < variants[0].price) ? 'İndirimli Fiyat:' : 'Fiyat:' }}</span>
+                  <span>{{ (variants[0].sale_price || variants[0].price) | number:'1.2-2' }} TL</span>
+                </p>
+                <div *ngIf="variants[0].discount_rate && variants[0].discount_rate > 0" class="discount-badge-detail">
+                  %{{ variants[0].discount_rate }} İndirim
+                </div>
+              </div>
+            </div>
+            <p *ngIf="(variants[0].stock_quantity || 0) > 0" class="variant-stock">Stok: <span>{{ variants[0].stock_quantity || 0 }}</span></p>
+            <p *ngIf="(variants[0].stock_quantity || 0) === 0" class="variant-out">Stokta kalmadı</p>
+          </div>
+          <div *ngIf="(variants[0].stock_quantity || 0) > 0" class="add-to-cart-section">
+            <div class="quantity-row">
+              <button (click)="decreaseQuantity()" type="button">-</button>
+              <input type="number" min="1" [max]="variants[0].stock_quantity || 0" [(ngModel)]="quantity" />
+              <button (click)="increaseQuantity(variants[0].stock_quantity || 0)" type="button">+</button>
+            </div>
+            <button (click)="addToCart(product)" class="add-to-cart-btn">Sepete Ekle</button>
+          </div>
+        </ng-container>
+        <ng-template #multiVariant>
+          <ng-container *ngFor="let attrKey of attributeKeys">
+            <label [for]="'attr-' + attrKey" class="attr-label">{{ attrKey | titlecase }} Seç:</label>
+            <select [id]="'attr-' + attrKey" [(ngModel)]="selectedAttributes[attrKey]" (change)="onAttributeChange()" class="attr-select">
+              <option value="">Seçiniz</option>
+              <option *ngFor="let option of getAttributeOptions(attrKey)"
+                      [value]="option.value"
+                      [disabled]="!option.exists && !option.outOfStock">
+                {{ option.value }}
+              </option>
+            </select>
+          </ng-container>
+          <div *ngIf="selectedVariant" class="variant-info">
+            <div class="variant-price-container">
+              <p class="variant-price original-price" *ngIf="selectedVariant.sale_price && selectedVariant.price && selectedVariant.sale_price < selectedVariant.price">
+                <span>Eski Fiyat:</span>
+                <span>{{ selectedVariant.price | number:'1.2-2' }} TL</span>
+              </p>
+              <div class="price-row">
+                <p class="variant-price current-price" [class.discounted]="selectedVariant.sale_price && selectedVariant.price && selectedVariant.sale_price < selectedVariant.price">
+                  <span>{{ (selectedVariant.sale_price && selectedVariant.price && selectedVariant.sale_price < selectedVariant.price) ? 'İndirimli Fiyat:' : 'Fiyat:' }}</span>
+                  <span>{{ (selectedVariant.sale_price || selectedVariant.price) | number:'1.2-2' }} TL</span>
+                </p>
+                <div *ngIf="selectedVariant.discount_rate && selectedVariant.discount_rate > 0" class="discount-badge-detail">
+                  %{{ selectedVariant.discount_rate }} İndirim
+                </div>
+              </div>
+            </div>
+            <p *ngIf="(selectedVariant.stock_quantity || 0) > 0" class="variant-stock">Stok: <span>{{ selectedVariant.stock_quantity || 0 }}</span></p>
+            <p *ngIf="(selectedVariant.stock_quantity || 0) === 0" class="variant-out">Stokta kalmadı</p>
+          </div>
+          <div *ngIf="!selectedVariant && selectedAllAttributes()" class="no-variant">
+            <p>Seçilen özelliklere uygun varyant bulunamadı.</p>
+          </div>
+          <div *ngIf="selectedVariant && (selectedVariant.stock_quantity || 0) > 0" class="add-to-cart-section">
+            <div class="quantity-row">
+              <button (click)="decreaseQuantity()" type="button">-</button>
+              <input type="number" min="1" [max]="selectedVariant.stock_quantity || 0" [(ngModel)]="quantity" />
+              <button (click)="increaseQuantity(selectedVariant.stock_quantity || 0)" type="button">+</button>
+            </div>
+            <button (click)="addToCart(product)" class="add-to-cart-btn">Sepete Ekle</button>
+          </div>
+        </ng-template>
+      </div>
+      <div *ngIf="variants.length === 0" class="no-variant">
+        <p>Bu ürüne ait varyant bulunamadı.</p>
+      </div>
+      <div *ngIf="notification" class="notification" [ngClass]="notification.type">
+        {{ notification.message }}
+      </div>
+    </ng-container>
+    <ng-template #loading>
+      <p>Yükleniyor...</p>
+    </ng-template>
+  </div>
+  <div class="product-detail-extra">
+    <ng-container *ngIf="product$ | async as product">
+      <div class="extra-description">
+        <h3>Açıklama</h3>
+        <p>{{ product.description }}</p>
+      </div>
+      <div *ngIf="product.attributes && (product.attributes | keyvalue).length > 0" class="extra-attributes">
+        <h3>Ürün Özellikleri</h3>
+        <ul>
+          <li *ngFor="let attr of product.attributes | keyvalue">
+            <strong>{{ attr.key.toString() | titlecase }}:</strong> {{ attr.value }}
+          </li>
+        </ul>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<style>
+.product-detail-grid {
+  display: grid;
+  grid-template-areas:
+    "left right"
+    "extra extra";
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 2.5rem;
+  max-width: 1100px;
+  margin: 3rem auto;
+  padding: 2.5rem 2rem 2rem;
+  background: #fff;
+  border-radius: 2rem;
+  box-shadow: var(--box-shadow);
+  border: 1.5px solid #e3e8f0;
+}
+.product-detail-left {
+  grid-area: left;
+}
+.product-detail-right {
+  grid-area: right;
+}
+.product-detail-extra {
+  grid-area: extra;
+  grid-column: 1 / -1; /* Gridin tüm sütunlarını kapsa */
+  width: 100%;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: #f7f7f7;
+  border-radius: 10px;
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  overflow-x: auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: unset; /* Önceki max-width kısıtlamasını kaldır */
+}
+@media (max-width: 900px) {
+  .product-detail-grid {
+    grid-template-areas:
+      "left"
+      "right"
+      "extra";
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    max-width: 99vw;
+    padding: 1.2rem 0.3rem;
+  }
+  .product-detail-extra {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    grid-column: 1 / -1;
+    max-width: unset;
+  }
+}
+.product-detail-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  margin-bottom: 2rem;
+}
+.product-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+.product-image-slider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+.slider-main-image {
+  width: 100%;
+  max-width: 400px;
+  height: 300px;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  margin: 0 10px;
+  background: #fff;
+}
+.slider-arrow {
+  background: #eee;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  padding: 0 10px;
+  height: 60px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.slider-arrow:hover {
+  background: #ccc;
+}
+.product-thumbnails {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.thumbnail-image {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 5px;
+  margin: 0 5px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.thumbnail-image.selected {
+  border-color: #007bff;
+}
+.product-description {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+.product-category {
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 1rem;
+}
+.product-attributes {
+  margin-bottom: 1rem;
+}
+.product-attributes-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+.attr-label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.2rem;
+}
+.attr-select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+}
+.variant-info {
+  margin-bottom: 1rem;
+}
+.variant-price {
+  font-size: 1.2rem;
+  color: #e74c3c;
+  margin-bottom: 0.5rem;
+}
+.variant-stock,
+.variant-out {
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+.add-to-cart-section {
+  display: flex;
+  align-items: center;
+}
+.quantity-row {
+  display: flex;
+  align-items: center;
+  margin-right: 1rem;
+}
+.quantity-row button {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.quantity-row button:hover {
+  background: #0056b3;
+}
+.quantity-row input {
+  width: 60px;
+  text-align: center;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 0.5rem;
+  margin: 0 0.5rem;
+}
+.add-to-cart-btn {
+  background: #28a745;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.add-to-cart-btn:hover {
+  background: #218838;
+}
+.no-variant {
+  color: #e74c3c;
+  font-weight: bold;
+  margin-top: 1rem;
+}
+.notification {
+  padding: 0.75rem 1rem;
+  border-radius: 5px;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+.notification.success {
+  background: #d4edda;
+  color: #155724;
+}
+.notification.error {
+  background: #f8d7da;
+  color: #721c24;
+}
+.product-detail-extra {
+  grid-area: extra;
+  grid-column: 1 / -1; /* Gridin tüm sütunlarını kapsa */
+  width: 100%;
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: #f7f7f7;
+  border-radius: 10px;
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  overflow-x: auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: unset; /* Önceki max-width kısıtlamasını kaldır */
+}
+@media (max-width: 900px) {
+  .product-detail-grid {
+    grid-template-areas:
+      "left"
+      "right"
+      "extra";
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    max-width: 99vw;
+    padding: 1.2rem 0.3rem;
+  }
+  .product-detail-extra {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    grid-column: 1 / -1;
+    max-width: unset;
+  }
+}
+.extra-description, .extra-attributes {
+  flex: 1 1 300px;
+  min-width: 220px;
+  word-break: break-word;
+}
+</style>

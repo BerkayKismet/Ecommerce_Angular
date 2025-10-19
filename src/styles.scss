@@ -1,0 +1,108 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* Modern ve şık global stiller */
+:root {
+  --primary-color: #2e90e9;
+  --secondary-color: #f1f5f9;
+  --accent-color: #22d3ee;
+  --text-color: #1e293b;
+  --border-radius: 1rem;
+  --box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --transition: 0.2s cubic-bezier(.4,0,.2,1);
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  background: var(--secondary-color);
+  color: var(--text-color);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  overflow-x: hidden; /* Yatay kaydırmayı engelle */
+  box-sizing: border-box;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+button, .btn {
+  background: var(--primary-color);
+  color: #fff;
+  border: none;
+  border-radius: var(--border-radius);
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: var(--box-shadow);
+  transition: background var(--transition), box-shadow var(--transition);
+}
+button:hover, .btn:hover {
+  background: var(--accent-color);
+  box-shadow: 0 8px 32px rgba(34,211,238,0.15);
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  padding: 2rem;
+  margin-bottom: 2rem;
+  transition: box-shadow var(--transition);
+}
+.card:hover {
+  box-shadow: 0 8px 32px rgba(79,70,229,0.12);
+}
+
+input, select, textarea {
+  border-radius: var(--border-radius);
+  border: 1px solid #e2e8f0;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  outline: none;
+  transition: border var(--transition);
+}
+input:focus, select:focus, textarea:focus {
+  border: 1.5px solid var(--primary-color);
+}
+
+// App layout for footer
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+router-outlet + * {
+  flex: 1;
+}
+
+// Smooth scrolling
+html {
+  scroll-behavior: smooth;
+}
+
+// Font Awesome icons
+.fas, .fab {
+  font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands", sans-serif;
+  font-weight: 900;
+}
+
+.fab {
+  font-weight: 400;
+}
+
+// Additional responsive utilities
+@media (max-width: 768px) {
+  .card {
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+}
+
+// Focus visible for accessibility
+*:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}

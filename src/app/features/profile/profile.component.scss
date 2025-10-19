@@ -1,0 +1,823 @@
+// Profile Page Styles - Modern & Responsive Design
+@use 'sass:color';
+
+// Variables
+$primary: #2e90e9;
+$primary-light: #6fa8f5;
+$accent: #22d3ee;
+$success: #10b981;
+$danger: #f87171;
+$warning: #f59e0b;
+$dark: #1e293b;
+$gray: #64748b;
+$gray-light: #f1f5f9;
+$gray-lighter: #f8fafc;
+$white: #ffffff;
+$shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+$shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+$border-radius: 1rem;
+$transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+// Loading State
+.profile-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  gap: 1.5rem;
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid $gray-light;
+    border-top: 4px solid $primary;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  p {
+    color: $gray;
+    font-size: 1.1rem;
+    margin: 0;
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+// Page Structure
+.profile-page {
+  min-height: 100vh;
+  background: $gray-lighter;
+}
+
+.page-header {
+
+background: #f8fafc;
+color: #222;
+padding: 1.5rem 0;
+margin-bottom: 1rem;
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+    font-weight: 500;
+    margin: 0 auto 0.5rem auto;
+    text-align: center;
+  }
+
+  .page-subtitle {
+    color: #64748b;
+    font-size: 0.95rem;
+    margin: 0 auto;
+    text-align: center;
+    opacity: 0.9;
+  }
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+// Notification Banner
+.notification-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #fbbf24;
+  border-radius: $border-radius;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: $shadow;
+
+  .notification-icon {
+    width: 24px;
+    height: 24px;
+    fill: #d97706;
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+  }
+
+  .notification-content {
+    flex: 1;
+
+    strong {
+      display: block;
+      color: #92400e;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      color: #a16207;
+      margin: 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+// Profile Sections Grid Layout (New Side-by-Side Layout)
+.profile-sections-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: flex-start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+// Profile Information Section
+.profile-info-section {
+  min-height: 600px; // Ensure consistent height with password section
+  
+  .profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid $gray-light;
+  }
+
+  .profile-avatar {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, $primary 0%, $accent 100%);
+    color: $white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    box-shadow: $shadow;
+    border: 4px solid $white;
+    margin-bottom: 1rem;
+
+    .avatar-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      background: $success;
+      border: 3px solid $white;
+      border-radius: 50%;
+    }
+  }
+
+  .profile-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba($success, 0.1);
+    color: $success;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: $success;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+
+      &.active {
+        box-shadow: 0 0 0 0 rgba($success, 0.7);
+      }
+    }
+  }
+
+  .profile-content {
+    text-align: center;
+
+    .profile-name {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: $dark;
+      margin: 0 0 2rem 0;
+    }
+
+    .profile-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: $gray-lighter;
+      border-radius: 0.75rem;
+      border-left: 4px solid $primary;
+
+      .detail-icon {
+        width: 24px;
+        height: 24px;
+        fill: $primary;
+        flex-shrink: 0;
+      }
+
+      div {
+        flex: 1;
+        text-align: left;
+
+        .detail-label {
+          display: block;
+          color: $gray;
+          font-size: 0.9rem;
+          font-weight: 500;
+          margin-bottom: 0.25rem;
+        }
+
+        .detail-value {
+          display: block;
+          color: $dark;
+          font-size: 1.1rem;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .btn-edit {
+      margin-top: 1rem;
+    }
+  }
+}
+
+// Password Change Section  
+.password-change-section {
+  min-height: 600px; // Ensure consistent height with profile section
+  
+  .password-form {
+    .form-field {
+      margin-bottom: 1.5rem;
+    }
+  }
+}
+
+// Grid Layout (Legacy - keeping for backward compatibility)
+.profile-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  align-items: flex-start;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Modern Card Component
+.card-modern {
+  background: $white;
+  border-radius: $border-radius;
+  box-shadow: $shadow;
+  padding: 2rem;
+  margin-bottom: 2rem;
+  transition: box-shadow $transition, transform $transition;
+
+  &:hover {
+    box-shadow: $shadow-lg;
+    transform: translateY(-2px);
+  }
+}
+
+// Profile Edit Section
+.profile-edit-section {
+  .profile-edit-form {
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+
+      @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 2rem;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+      }
+    }
+  }
+}
+
+// Section Headers
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid $gray-light;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: $dark;
+    margin: 0 auto;
+
+    .section-icon {
+      width: 24px;
+      height: 24px;
+      fill: $primary;
+    }
+  }
+
+  .address-count {
+    background: rgba($primary, 0.1);
+    color: $primary;
+// Profile name and details ortalama
+.profile-name, .profile-details {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+}
+
+// Addresses Section
+.addresses-section {
+  .empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: $gray;
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      fill: $gray;
+      margin: 0 auto 1.5rem auto;
+      opacity: 0.5;
+    }
+
+    h4 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem 0;
+    }
+
+    p {
+      margin: 0;
+      opacity: 0.8;
+    }
+  }
+
+  .addresses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+.address-card {
+  background: $gray-lighter;
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  border: 2px solid transparent;
+  transition: all $transition;
+
+  &:hover {
+    border-color: rgba($primary, 0.3);
+    background: rgba($primary, 0.02);
+  }
+
+  .address-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+
+    .address-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      .address-icon {
+        width: 20px;
+        height: 20px;
+        fill: $primary;
+      }
+
+      strong {
+        color: $dark;
+        font-weight: 600;
+      }
+    }
+
+    .address-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+  }
+
+  .address-content {
+    .address-line {
+      color: $dark;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      line-height: 1.5;
+    }
+
+    .address-location {
+      color: $gray;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+  }
+}
+
+// Modern Form Components
+.modern-form {
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+
+    label {
+      color: $dark;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    input,
+    select,
+    textarea {
+      padding: 0.75rem 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: all $transition;
+      background: $white;
+
+      &:focus {
+        border-color: $primary;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba($primary, 0.1);
+      }
+
+      &:disabled {
+        background: $gray-light;
+        color: $gray;
+        cursor: not-allowed;
+      }
+
+      &::placeholder {
+        color: $gray;
+      }
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+    }
+  }
+}
+
+// Modern Button Component
+.modern-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all $transition;
+  position: relative;
+  overflow: hidden;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+
+  &.primary {
+    background: linear-gradient(135deg, $primary 0%, $primary-light 100%);
+    color: $white;
+
+    &:hover {
+      background: linear-gradient(135deg, color.adjust($primary, $lightness: -5%) 0%, color.adjust($primary-light, $lightness: -5%) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba($primary, 0.3);
+    }
+  }
+
+  &.secondary {
+    background: $gray-light;
+    color: $gray;
+
+    &:hover {
+      background: color.adjust($gray-light, $lightness: -5%);
+      color: $dark;
+    }
+  }
+
+  &.danger {
+    background: linear-gradient(135deg, $danger 0%, color.adjust($danger, $lightness: 10%) 100%);
+    color: $white;
+
+    &:hover {
+      background: linear-gradient(135deg, color.adjust($danger, $lightness: -5%) 0%, color.adjust($danger, $lightness: -5%) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba($danger, 0.3);
+    }
+  }
+
+  &.full-width {
+    width: 100%;
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// Icon Buttons
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 0.5rem;
+  background: rgba($primary, 0.1);
+  color: $primary;
+  cursor: pointer;
+  transition: all $transition;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+
+  &:hover {
+    background: rgba($primary, 0.2);
+  }
+
+  &.danger {
+    background: rgba($danger, 0.1);
+    color: $danger;
+
+    &:hover {
+      background: rgba($danger, 0.2);
+    }
+  }
+}
+
+
+
+// Message Components
+.message-container {
+  margin-bottom: 1.5rem;
+}
+
+.error-message,
+.success-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+
+  .message-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+.error-message {
+  background: rgba($danger, 0.1);
+  color: color.adjust($danger, $lightness: -10%);
+  border: 1px solid rgba($danger, 0.2);
+
+  .message-icon {
+    fill: $danger;
+  }
+}
+
+.success-message {
+  background: rgba($success, 0.1);
+  color: color.adjust($success, $lightness: -10%);
+  border: 1px solid rgba($success, 0.2);
+
+  .message-icon {
+    fill: $success;
+  }
+}
+
+// Profile Not Found
+.profile-notfound {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: $gray;
+
+  .notfound-icon {
+    width: 80px;
+    height: 80px;
+    fill: $gray;
+    margin: 0 auto 2rem auto;
+    opacity: 0.5;
+  }
+
+  h3 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0 0 1rem 0;
+  }
+
+  p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.8;
+  }
+}
+
+// Pulse Animation
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba($success, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba($success, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba($success, 0);
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .page-header {
+    padding: 2rem 0;
+
+    .page-title {
+      font-size: 2rem;
+
+      .title-icon {
+        width: 32px;
+        height: 32px;
+      }
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+    }
+  }
+
+  .container {
+    padding: 0 1rem;
+  }
+
+  .card-modern {
+    padding: 1.5rem;
+  }
+
+  .profile-sections-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .profile-info-section {
+    .profile-header {
+      flex-direction: column;
+      text-align: center;
+      gap: 1.5rem;
+    }
+
+    .profile-content {
+      text-align: center;
+
+      .profile-details {
+        gap: 1rem;
+      }
+
+      .detail-item {
+        flex-direction: row;
+        text-align: left;
+        gap: 1rem;
+      }
+    }
+  }
+
+  .password-change-section {
+    .password-form {
+      .form-field {
+        margin-bottom: 1rem;
+      }
+    }
+  }
+
+  .addresses-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .address-card {
+    padding: 1rem;
+
+    .address-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+
+      .address-actions {
+        align-self: flex-end;
+      }
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header {
+    .page-title {
+      font-size: 1.6rem;
+      flex-direction: column;
+      text-align: center;
+      gap: 0.5rem;
+    }
+  }
+
+  .modern-form {
+    .form-row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .form-actions {
+      flex-direction: column;
+
+      .modern-btn {
+        width: 100%;
+      }
+    }
+  }
+}

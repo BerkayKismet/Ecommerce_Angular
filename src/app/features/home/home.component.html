@@ -1,0 +1,352 @@
+  <!-- Ana Sayfa -->
+<div class="home-container">
+  
+  <!-- Kampanyalar Bölümü -->
+  @if (!campaignsLoading && campaigns.length > 0) {
+    <section class="campaigns-section">
+      <div class="campaigns-carousel-container">
+        <div class="campaigns-carousel" 
+             [style.transform]="'translateX(-' + (campaignCurrentIndex * 100) + '%)'">
+          @for (campaign of campaigns; track trackByCampaignId($index, campaign)) {
+            <div class="campaign-slide" 
+                 (click)="onCampaignClick(campaign)">
+              <div class="campaign-image-container">
+                <img [src]="campaign.image_url" 
+                     [alt]="campaign.title || campaign.name"
+                     class="campaign-image">
+                <div class="campaign-overlay">
+                  <div class="campaign-content">
+                    <h2 class="campaign-title">{{ campaign.title || campaign.name }}</h2>
+                    @if (campaign.description) {
+                      <p class="campaign-description">
+                        {{ campaign.description }}
+                      </p>
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+      </div>
+    </section>
+  }
+
+  <!-- Dots and Navigation Controls placed together between campaigns carousel and main content -->
+  @if (!campaignsLoading && campaigns.length > 1) {
+    <div class="carousel-controls-bottom">
+      <button class="carousel-btn-side prev-btn" (click)="prevCampaign()" type="button">←</button>
+      
+      <div class="carousel-dots--below">
+        @for (campaign of campaigns; track $index; let i = $index) {
+          <button 
+            class="carousel-thumb"
+            [class.active]="i === campaignCurrentIndex"
+            (click)="goToCampaign(i)"
+            type="button"
+            [attr.aria-label]="campaign.title || campaign.name">
+            <img [src]="campaign.image_url" 
+                 [alt]="campaign.title || campaign.name" 
+                 loading="lazy" />
+          </button>
+        }
+      </div>
+      
+      <button class="carousel-btn-side next-btn" (click)="nextCampaign()" type="button">→</button>
+    </div>
+  }
+
+  <!-- Loading state for campaigns -->
+  @if (campaignsLoading) {
+    <section class="campaigns-section">
+      <div class="campaign-skeleton">
+        <div class="skeleton-image"></div>
+      </div>
+    </section>
+  }
+
+  <!-- Error state for campaigns -->
+  @if (campaignsError && !campaignsLoading) {
+    <section class="campaigns-section">
+      <div class="error-message">
+        <p>{{ campaignsError }}</p>
+        <button (click)="loadActiveCampaigns()" class="retry-btn">Tekrar Dene</button>
+      </div>
+    </section>
+  }
+
+  <!-- Ana İçerik Alanı -->
+  <div class="main-content">
+
+    <!-- En Yeni Ürünler -->
+    @if (!newestLoading && newestProducts.length > 0) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">En Yeni Ürünler</h2>
+          <a routerLink="/products" [queryParams]="{sort: 'date_desc', type: 'newest'}" class="view-all-link">Tümünü Gör</a>
+        </div>
+        <div class="products-carousel-container">
+          <div class="products-carousel" #newestCarousel>
+            @for (product of newestProducts; track trackByProductId($index, product)) {
+              <div class="product-card" 
+                   (click)="onProductClick(product)">
+                <div class="product-image-container">
+                  <img [src]="getProductImage(product)" 
+                       [alt]="product.name" 
+                       class="product-image">
+                  @if (getMaxDiscountRate(product) > 0) {
+                    <div class="discount-badge">
+                      {{ getMaxDiscountRate(product) }}% İndirim
+                    </div>
+                  }
+                  <div class="new-badge">Yeni</div>
+                </div>
+                <div class="product-info">
+                  <h3 class="product-name">{{ product.name }}</h3>
+                  @if (product.description) {
+                    <p class="product-description">
+                      {{ getShortDescription(product.description) }}
+                    </p>
+                  }
+                  <div class="product-price">
+                    <span class="current-price">{{ getProductPriceText(product).current }}</span>
+                    @if (getProductPriceText(product).hasDiscount) {
+                      <span class="original-price">
+                        {{ getProductPriceText(product).original }}
+                      </span>
+                    }
+                  </div>
+                  <button class="add-to-cart-btn" 
+                          (click)="onAddToCart($event, product)">
+                    Sepete Ekle
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <button class="carousel-nav-btn prev-btn" 
+                  (click)="scrollCarousel(newestCarousel, -1)"
+                  type="button">←</button>
+          <button class="carousel-nav-btn next-btn" 
+                  (click)="scrollCarousel(newestCarousel, 1)"
+                  type="button">→</button>
+        </div>
+      </section>
+    }
+
+    <!-- Loading state for newest -->
+    @if (newestLoading) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">En Yeni Ürünler</h2>
+        </div>
+        <div class="products-carousel-container">
+          <div class="products-carousel">
+            @for (item of [1,2,3,4,5,6,7,8]; track item) {
+              <div class="product-skeleton">
+                <div class="skeleton-image"></div>
+                <div class="skeleton-content">
+                  <div class="skeleton-line short"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line medium"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- İndirimdeki Ürünler -->
+    @if (!saleLoading && saleProducts.length > 0) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">İndirimdeki Ürünler</h2>
+          <a routerLink="/products" [queryParams]="{type: 'sale'}" class="view-all-link">Tümünü Gör</a>
+        </div>
+        <div class="products-carousel-container">
+          <div class="products-carousel" #saleCarousel>
+            @for (product of saleProducts; track trackByProductId($index, product)) {
+              <div class="product-card sale-product" 
+                   (click)="onProductClick(product)">
+                <div class="product-image-container">
+                  <img [src]="getProductImage(product)" 
+                       [alt]="product.name" 
+                       class="product-image">
+                  <div class="discount-badge">
+                    {{ getMaxDiscountRate(product) }}% İndirim
+                  </div>
+                </div>
+                <div class="product-info">
+                  <h3 class="product-name">{{ product.name }}</h3>
+                  @if (product.description) {
+                    <p class="product-description">
+                      {{ getShortDescription(product.description) }}
+                    </p>
+                  }
+                  <div class="product-price">
+                    <span class="current-price">{{ getProductPriceText(product).current }}</span>
+                    <span class="original-price">
+                      {{ getProductPriceText(product).original }}
+                    </span>
+                  </div>
+                  <button class="add-to-cart-btn" 
+                          (click)="onAddToCart($event, product)">
+                    Sepete Ekle
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <button class="carousel-nav-btn prev-btn" 
+                  (click)="scrollCarousel(saleCarousel, -1)"
+                  type="button">←</button>
+          <button class="carousel-nav-btn next-btn" 
+                  (click)="scrollCarousel(saleCarousel, 1)"
+                  type="button">→</button>
+        </div>
+      </section>
+    }
+
+    <!-- Loading state for sale products -->
+    @if (saleLoading) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">İndirimdeki Ürünler</h2>
+        </div>
+        <div class="products-carousel-container">
+          <div class="products-carousel">
+            @for (item of [1,2,3,4,5,6,7,8]; track item) {
+              <div class="product-skeleton">
+                <div class="skeleton-image"></div>
+                <div class="skeleton-content">
+                  <div class="skeleton-line short"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line medium"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Öne Çıkan Ürünler -->
+    @if (!featuredLoading && featuredProducts.length > 0) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">Öne Çıkan Ürünler</h2>
+          <a routerLink="/products" [queryParams]="{type: 'featured'}" class="view-all-link">Tümünü Gör</a>
+        </div>
+        <div class="products-carousel-container">
+          <div class="products-carousel" #featuredCarousel>
+            @for (product of featuredProducts; track trackByProductId($index, product)) {
+              <div class="product-card featured-product" 
+                   (click)="onProductClick(product)">
+                <div class="product-image-container">
+                  <img [src]="getProductImage(product)" 
+                       [alt]="product.name" 
+                       class="product-image">
+                  @if (getMaxDiscountRate(product) > 0) {
+                    <div class="discount-badge">
+                      {{ getMaxDiscountRate(product) }}% İndirim
+                    </div>
+                  }
+                  <div class="featured-badge">Öne Çıkan</div>
+                </div>
+                <div class="product-info">
+                  <h3 class="product-name">{{ product.name }}</h3>
+                  @if (product.description) {
+                    <p class="product-description">
+                      {{ getShortDescription(product.description) }}
+                    </p>
+                  }
+                  <div class="product-price">
+                    <span class="current-price">{{ getProductPriceText(product).current }}</span>
+                    @if (getProductPriceText(product).hasDiscount) {
+                      <span class="original-price">
+                        {{ getProductPriceText(product).original }}
+                      </span>
+                    }
+                  </div>
+                  <button class="add-to-cart-btn" 
+                          (click)="onAddToCart($event, product)">
+                    Sepete Ekle
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          <button class="carousel-nav-btn prev-btn" 
+                  (click)="scrollCarousel(featuredCarousel, -1)"
+                  type="button">←</button>
+          <button class="carousel-nav-btn next-btn" 
+                  (click)="scrollCarousel(featuredCarousel, 1)"
+                  type="button">→</button>
+        </div>
+      </section>
+    }
+
+    <!-- Loading state for featured -->
+    @if (featuredLoading) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">Öne Çıkan Ürünler</h2>
+        </div>
+        <div class="products-carousel-container">
+          <div class="products-carousel">
+            @for (item of [1,2,3,4,5,6,7,8]; track item) {
+              <div class="product-skeleton">
+                <div class="skeleton-image"></div>
+                <div class="skeleton-content">
+                  <div class="skeleton-line short"></div>
+                  <div class="skeleton-line"></div>
+                  <div class="skeleton-line medium"></div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Error states -->
+    @if (newestError && !newestLoading) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">En Yeni Ürünler</h2>
+        </div>
+        <div class="error-message">
+          <p>{{ newestError }}</p>
+          <button (click)="loadNewestProducts()" class="retry-btn">Tekrar Dene</button>
+        </div>
+      </section>
+    }
+
+    @if (saleError && !saleLoading) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">İndirimdeki Ürünler</h2>
+        </div>
+        <div class="error-message">
+          <p>{{ saleError }}</p>
+          <button (click)="loadSaleProducts()" class="retry-btn">Tekrar Dene</button>
+        </div>
+      </section>
+    }
+
+    @if (featuredError && !featuredLoading) {
+      <section class="product-section">
+        <div class="section-header">
+          <h2 class="section-title">Öne Çıkan Ürünler</h2>
+        </div>
+        <div class="error-message">
+          <p>{{ featuredError }}</p>
+          <button (click)="loadFeaturedProducts()" class="retry-btn">Tekrar Dene</button>
+        </div>
+      </section>
+    }
+
+  </div>
+</div>

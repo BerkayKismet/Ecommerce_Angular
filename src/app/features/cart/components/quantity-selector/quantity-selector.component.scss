@@ -1,0 +1,147 @@
+.quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+.quantity-selector:hover:not(.disabled) {
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.quantity-selector:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.quantity-selector.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.quantity-btn {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  transition: all 0.2s ease;
+}
+
+.quantity-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.quantity-btn:active:not(:disabled) {
+  background: #cbd5e1;
+}
+
+.quantity-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantity-btn.decrease {
+  border-right: 1px solid #e2e8f0;
+}
+
+.quantity-btn.increase {
+  border-left: 1px solid #e2e8f0;
+}
+
+.quantity-input {
+  width: 60px;
+  height: 36px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+  outline: none;
+}
+
+.quantity-input::-webkit-outer-spin-button,
+.quantity-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.quantity-input[type=number] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.quantity-input:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.quantity-input:focus {
+  background: #f1f5f9;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .quantity-selector {
+    border-radius: 0.5rem;
+  }
+  
+  .quantity-btn {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .quantity-input {
+    width: 50px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+}
+
+/* States */
+.quantity-selector.error {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.quantity-selector.success {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+/* Size Variants */
+.quantity-selector.small {
+  .quantity-btn {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .quantity-input {
+    width: 40px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+}
+
+.quantity-selector.large {
+  .quantity-btn {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .quantity-input {
+    width: 70px;
+    height: 44px;
+    font-size: 1rem;
+  }
+}

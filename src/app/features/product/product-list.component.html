@@ -1,0 +1,122 @@
+<!-- Ana header alanı -->
+<div class="header-area">
+  <!-- Sol taraf başlık ve kontroller -->
+  <div class="page-header-container">
+    <div class="page-header-left">
+      <!-- Category Breadcrumb -->
+      <div class="category-breadcrumb" *ngIf="categoryBreadcrumb.length > 0">
+        <span class="breadcrumb-item home" (click)="navigateToHome()">Anasayfa</span>
+        <span class="breadcrumb-separator">></span>
+        <ng-container *ngFor="let category of categoryBreadcrumb; let i = index">
+          <span 
+            class="breadcrumb-item category" 
+            (click)="navigateToCategory(category.id)"
+            [class.current]="i === categoryBreadcrumb.length - 1">
+            {{ category.name }}
+          </span>
+          <span class="breadcrumb-separator" *ngIf="i < categoryBreadcrumb.length - 1">></span>
+        </ng-container>
+      </div>
+
+      <h1 class="product-title">{{ getPageTitle() }}</h1>
+
+      <!-- Filtre Toggle -->
+      <div *ngIf="filterableAttributes.length" class="filter-toggle-main">
+        <button (click)="toggleFilters()" class="toggle-btn">
+          <span>{{ showFilters ? 'Filtreleri Gizle' : 'Filtreleri Göster' }}</span>
+          <span class="toggle-icon">{{ showFilters ? '▲' : '▼' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sağ taraf sıralama - bağımsız -->
+  <div class="sort-section-standalone">
+    <label for="sort-select">Sıralama:</label>
+    <select id="sort-select" [(ngModel)]="selectedSort" (change)="onSortChange()">
+      <option *ngFor="let option of sortOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+  </div>
+</div>
+
+<div class="content-container" [class.no-filters]="!showFilters || !filterableAttributes.length">
+  <!-- Sol Sidebar - Filtreler -->
+  <div class="filters-sidebar">
+    <!-- Filtreler -->
+    <div *ngIf="filterableAttributes.length && showFilters" class="filter-bar">
+      <form (ngSubmit)="$event.preventDefault()">
+        <div *ngFor="let attr of filterableAttributes; trackBy: trackByAttributeKey" class="filter-item">
+          <div class="filter-header">
+            <label>{{ attr.display_name }}</label>
+            <button type="button" class="filter-toggle-btn" (click)="toggleFilterCollapse(attr.attribute_key)">
+              <span class="filter-toggle-icon">{{ isFilterCollapsed(attr.attribute_key) ? '▼' : '▲' }}</span>
+            </button>
+          </div>
+          <div class="filter-content" [class.collapsed]="isFilterCollapsed(attr.attribute_key)">
+            <input *ngIf="attr.filter_ui_type === 'text'" 
+                   type="text" 
+                   [ngModel]="getFilterValue(attr.attribute_key)"
+                   (ngModelChange)="setFilterValue(attr.attribute_key, $event)"
+                   name="filter_{{attr.attribute_key}}" 
+                   [placeholder]="'Ara...' " />
+            <select *ngIf="attr.filter_ui_type === 'select'" 
+                    [ngModel]="getFilterValue(attr.attribute_key)"
+                    (ngModelChange)="setFilterValue(attr.attribute_key, $event)"
+                    name="filter_{{attr.attribute_key}}">
+              <option value="">Tümü</option>
+              <option *ngFor="let value of products | uniqueAttribute:attr.attribute_key" [value]="value">{{ value }}</option>
+            </select>
+            <div *ngIf="attr.filter_ui_type === 'checkbox'">
+              <ng-container *ngFor="let value of products | uniqueAttribute:attr.attribute_key">
+                <label>
+                  <input type="checkbox"
+                         [value]="value"
+                         [checked]="selectedFilters[attr.attribute_key]?.includes(value) || false"
+                         (change)="onCheckboxFilterChange(attr.attribute_key, value, $event)"
+                         name="filter_{{attr.attribute_key}}_{{value}}" />
+                  {{ value }}
+                </label>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sağ İçerik - Ürünler -->
+  <div class="products-content">
+    <div *ngIf="loading" class="loading-container">
+      <p>Ürünler yükleniyor...</p>
+    </div>
+
+    <div *ngIf="!loading && products.length" class="product-grid">
+      <div *ngFor="let product of products" class="product-card" (click)="goToDetail(product)">
+        <div class="image-wrapper">
+          <img [src]="getProductImage(product)" [alt]="product.name">
+          <!-- İndirim badge'i -->
+          <div *ngIf="getMaxDiscountRate(product) > 0" class="discount-badge">
+            %{{ getMaxDiscountRate(product) }}
+          </div>
+        </div>
+        <div class="product-info">
+          <h2>{{ product.name }}</h2>
+          <p class="description">{{ getShortDescription(product.description) }}</p>
+          <div class="price-container">
+            <ng-container *ngIf="getProductPriceText(product) as priceInfo">
+              <p class="price original-price" *ngIf="priceInfo.hasDiscount && priceInfo.original">{{ priceInfo.original }}</p>
+              <p class="price current-price" [class.discounted]="priceInfo.hasDiscount">{{ priceInfo.current }}</p>
+            </ng-container>
+          </div>
+          <button *ngIf="product.product_variants?.length === 1" (click)="onAddToCart($event, product)" class="add-to-cart-btn">Sepete Ekle</button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !products.length" class="no-products">
+      <p>Gösterilecek ürün bulunamadı.</p>
+    </div>
+  </div>
+</div>

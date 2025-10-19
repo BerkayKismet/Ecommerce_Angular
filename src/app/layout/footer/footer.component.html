@@ -1,0 +1,125 @@
+<footer class="main-footer">
+  <div class="footer-container">
+    <!-- Üst Bölüm -->
+    <div class="footer-top">
+      <div class="footer-section brand-section">
+        <div class="brand-info">
+          <h3 class="brand-name">BerkayShop</h3>
+          <p class="brand-description">
+            Türkiye'nin en güvenilir online alışveriş platformu. 
+            Kaliteli ürünler, hızlı teslimat ve müşteri memnuniyeti garantisi ile hizmetinizdeyiz.
+          </p>
+        </div>
+        
+        <!-- Sosyal Medya Linkleri -->
+        <div class="social-media">
+          <h4>Bizi Takip Edin</h4>
+          <div class="social-links">
+            <span *ngFor="let social of socialMediaLinks" 
+               [title]="social.name"
+               class="social-link"
+               (click)="$event.preventDefault()">
+              <i [class]="social.icon"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-section">
+        <h4>Kurumsal</h4>
+        <ul class="footer-links">
+          <li *ngFor="let link of corporateLinks">
+            <span (click)="$event.preventDefault()">{{ link.name }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>İşlem Rehberi</h4>
+        <ul class="footer-links">
+          <li *ngFor="let link of helpLinks">
+            <span (click)="$event.preventDefault()">{{ link.name }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-section">
+        <h4>Yasal</h4>
+        <ul class="footer-links">
+          <li *ngFor="let link of legalLinks">
+            <span (click)="$event.preventDefault()">{{ link.name }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-section contact-section">
+        <h4>İletişim</h4>
+        <div class="contact-info">
+          <div class="contact-item">
+            <i class="fas fa-phone"></i>
+            <span>{{ contactInfo.phone }}</span>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-envelope"></i>
+            <span>{{ contactInfo.email }}</span>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>{{ contactInfo.address }}</span>
+          </div>
+          <div class="contact-item">
+            <i class="fas fa-clock"></i>
+            <span>{{ contactInfo.workingHours }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobil Uygulamalar -->
+    <div class="footer-mobile-apps minimal">
+      <div class="mobile-app-desc">Hemen indir, BerkayShop'u cebinde taşı!</div>
+      <div class="app-links">
+        <span *ngFor="let app of mobileAppLinks" 
+           class="app-link minimal"
+           (click)="$event.preventDefault()">
+          <i [class]="app.icon"></i>
+        </span>
+      </div>
+    </div>
+
+    <!-- Güvenlik ve Sertifikalar -->
+    <div class="footer-security">
+      <div class="security-badges">
+        <div class="security-badge">
+          <i class="fas fa-shield-alt"></i>
+          <span>SSL Güvenlik</span>
+        </div>
+        <div class="security-badge">
+          <i class="fas fa-lock"></i>
+          <span>Güvenli Ödeme</span>
+        </div>
+        <div class="security-badge">
+          <i class="fas fa-truck"></i>
+          <span>Hızlı Teslimat</span>
+        </div>
+        <div class="security-badge">
+          <i class="fas fa-undo"></i>
+          <span>Kolay İade</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alt Copyright -->
+    <div class="footer-bottom">
+      <div class="copyright">
+        <p>&copy; {{ currentYear }} BerkayShop. Tüm hakları saklıdır.</p>
+      </div>
+      <div class="footer-legal-links">
+        <span (click)="$event.preventDefault()">Gizlilik</span>
+        <span (click)="$event.preventDefault()">Şartlar</span>
+        <span (click)="$event.preventDefault()">KVKK</span>
+        <span (click)="$event.preventDefault()">Site Haritası</span>
+      </div>
+    </div>
+  </div>
+</footer>

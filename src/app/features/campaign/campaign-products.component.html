@@ -1,0 +1,157 @@
+<!-- Campaign Products Page -->
+<div class="campaign-products-container">
+  
+  @if (!loading) {
+    <!-- Campaign Header -->
+    <section class="campaign-header">
+      @if (campaign) {
+        <div class="campaign-hero">
+          <div class="campaign-hero-image">
+            <img [src]="campaign.image_url" 
+                 [alt]="campaign.title || campaign.name" 
+                 class="hero-image">
+            <div class="hero-overlay">
+              <div class="hero-content">
+                <h1 class="campaign-title">{{ campaign.title || campaign.name }}</h1>
+                @if (campaign.description) {
+                  <p class="campaign-description">
+                    {{ campaign.description }}
+                  </p>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      @if (campaign) {
+        <button (click)="goBack()" class="breadcrumb-link">
+          Ana Sayfa
+        </button>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">{{ campaign.name }}</span>
+      }
+    </nav>
+
+    <!-- Products Section -->
+    @if (products.length > 0) {
+      <section class="products-section">
+        <div class="section-header">
+          <h2 class="section-title">Kampanya Ürünleri ({{ products.length }})</h2>
+        </div>
+        
+        <div class="products-grid">
+          @for (product of products; track trackByProductId($index, product)) {
+            <div class="product-card" 
+                 (click)="onProductClick(product)">
+              <div class="product-image-container">
+                <img [src]="getProductImage(product)" 
+                     [alt]="product.name" 
+                     class="product-image">
+                @if (getMaxDiscountRate(product) > 0) {
+                  <div class="discount-badge">
+                    {{ getMaxDiscountRate(product) }}% İndirim
+                  </div>
+                }
+              </div>
+              <div class="product-info">
+                <h3 class="product-name">{{ product.name }}</h3>
+                @if (product.description) {
+                  <p class="product-description">
+                    {{ getShortDescription(product.description) }}
+                  </p>
+                }
+                <div class="product-price">
+                  <span class="current-price">{{ getProductPriceText(product).current }}</span>
+                  @if (getProductPriceText(product).hasDiscount) {
+                    <span class="original-price">
+                      {{ getProductPriceText(product).original }}
+                    </span>
+                  }
+                </div>
+                <button class="add-to-cart-btn" 
+                        (click)="onAddToCart($event, product)">
+                  Sepete Ekle
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- No Products Message -->
+    @if (!loading && campaign && products.length === 0) {
+      <section class="no-products">
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1L5 1L7.68 14.39A2 2 0 0 0 9.65 16L19 16A2 2 0 0 0 1.96 14.72L6 6H21L19 12H9"></path>
+              <line x1="12" y1="9" x2="12" y2="15"></line>
+              <line x1="9" y1="12" x2="15" y2="12"></line>
+            </svg>
+          </div>
+          <h3>Bu kampanyada henüz ürün bulunmuyor</h3>
+          <p>Yakında bu kampanyaya ürünler eklenecek</p>
+          <button (click)="goBack()" class="back-to-home-btn">
+            Ana Sayfaya Dön
+          </button>
+        </div>
+      </section>
+    }
+  }
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="loading-state">
+      <div class="campaign-skeleton">
+        <div class="hero-skeleton"></div>
+      </div>
+      <div class="breadcrumb-skeleton"></div>
+      <div class="products-skeleton">
+        <div class="section-header-skeleton"></div>
+        <div class="products-grid-skeleton">
+          @for (item of [1,2,3,4,5,6,7,8]; track item) {
+            <div class="product-skeleton">
+              <div class="skeleton-image"></div>
+              <div class="skeleton-content">
+                <div class="skeleton-line short"></div>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line medium"></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (error && !loading) {
+    <div class="error-state">
+      <div class="error-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+      </div>
+      <h2>Hata Oluştu</h2>
+      <p>{{ error }}</p>
+      <div class="error-actions">
+        <button (click)="loadCampaignData()" class="retry-btn">
+          Tekrar Dene
+        </button>
+        <button (click)="goBack()" class="back-to-home-btn">
+          Ana Sayfaya Dön
+        </button>
+      </div>
+    </div>
+  }
+
+</div>

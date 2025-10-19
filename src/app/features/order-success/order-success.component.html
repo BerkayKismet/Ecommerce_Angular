@@ -1,0 +1,132 @@
+<div class="order-success-container">
+  <div class="success-content" *ngIf="!isLoading && !error">
+    <!-- Başarı ikonu -->
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="#27ae60" stroke-width="2" fill="#27ae60" opacity="0.1"/>
+        <path d="m9 12 2 2 4-4" stroke="#27ae60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Başarı mesajı -->
+    <div class="success-message">
+      <h1>Siparişiniz Başarıyla Oluşturuldu!</h1>
+      <p>Teşekkürler! Siparişiniz alınmış ve işleme konmuştur.</p>
+    </div>
+
+    <!-- Sipariş bilgileri -->
+    <div class="order-info" *ngIf="order">
+      <div class="info-card">
+        <h2>Sipariş Detayları</h2>
+        <div class="info-row">
+          <span class="label">Sipariş Numarası:</span>
+          <span class="value order-number">{{ order.order_number }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Sipariş Tarihi:</span>
+          <span class="value">{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Toplam Tutar:</span>
+          <span class="value price">{{ order.total_price | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="info-row">
+          <span class="label">Durum:</span>
+          <span class="value status" [class]="'status-' + order.status">
+            {{ getStatusText(order.status) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Teslimat adresi -->
+      <div class="info-card">
+        <h3>Teslimat Adresi</h3>
+        <div class="address-info">
+          <p *ngIf="order.guest_name">{{ order.guest_name }} {{ order.guest_surname }}</p>
+          <div class="address-location">
+            <p *ngIf="order.province || order.district || order.neighbourhood">
+              <span *ngIf="order.province">{{ order.province.name }}</span><span *ngIf="order.district && order.province"> / {{ order.district.name }}</span><span *ngIf="order.neighbourhood && order.district"> / {{ order.neighbourhood.name }}</span>
+            </p>
+            <p>{{ order.address_line }}</p>
+          </div>
+          <p *ngIf="order.guest_phone">Tel: {{ order.guest_phone }}</p>
+          <p *ngIf="order.guest_email">E-posta: {{ order.guest_email }}</p>
+        </div>
+      </div>
+
+      <!-- Sipariş ürünleri -->
+      <div class="info-card" *ngIf="order.order_items && order.order_items.length > 0">
+        <h3>Sipariş Edilen Ürünler</h3>
+        <div class="order-items">
+          <div class="order-item" *ngFor="let item of order.order_items">
+            <div class="item-info">
+              <h4>{{ item.product_name }}</h4>
+              <p *ngIf="item.variant_name">{{ item.variant_name }}</p>
+              <p class="sku" *ngIf="item.sku">SKU: {{ item.sku }}</p>
+            </div>
+            <div class="item-quantity">{{ item.quantity }} adet</div>
+            <div class="item-price">{{ item.price_at_purchase | currency:'TRY':'symbol':'1.2-2' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fallback: Sipariş detayları alınamadığında -->
+    <div class="simple-order-info" *ngIf="!order && orderNumber && !isLoading && !error">
+      <div class="info-card">
+        <h2>Sipariş Bilgileri</h2>
+        <div class="info-row">
+          <span class="label">Sipariş Numarası:</span>
+          <span class="value order-number">{{ orderNumber }}</span>
+        </div>
+        <p class="fallback-note">
+          <strong>Sipariş Onaylandı!</strong> Sipariş detaylarınız e-posta ile gönderilecektir.
+          Sipariş numaranızı not alarak saklayın.
+        </p>
+      </div>
+    </div>
+
+    <!-- Aksiyon butonları -->
+    <div class="action-buttons">
+      <button class="btn btn-primary" (click)="goToHome()">
+        Alışverişe Devam Et
+      </button>
+      <button class="btn btn-secondary" (click)="goToOrders()" *ngIf="!isGuest">
+        Siparişlerim
+      </button>
+    </div>
+
+    <!-- Bilgilendirme -->
+    <div class="info-notice">
+      <p>
+        <strong>Not:</strong> Sipariş durumunuz hakkında e-posta ile bilgilendirileceksiniz.
+        Sipariş numaranızı not alarak saklayın.
+      </p>
+      <p *ngIf="isGuest" class="guest-reminder">
+        <strong>Misafir Sipariş:</strong> Siparişinizi takip edebilmek için sipariş numaranızı mutlaka kaydedin.
+      </p>
+    </div>
+  </div>
+
+  <!-- Yükleniyor -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Sipariş bilgileri yükleniyor...</p>
+  </div>
+
+  <!-- Hata durumu -->
+  <div class="error-state" *ngIf="error">
+    <div class="error-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="#e74c3c" stroke-width="2" fill="#e74c3c" opacity="0.1"/>
+        <line x1="15" y1="9" x2="9" y2="15" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="9" x2="15" y2="15" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Bir Hata Oluştu</h2>
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="goToHome()">
+      Anasayfaya Dön
+    </button>
+  </div>
+</div>

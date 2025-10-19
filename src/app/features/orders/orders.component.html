@@ -1,0 +1,77 @@
+<div class="orders-container">
+  <div class="page-header">
+    <h1>Siparişlerim</h1>
+    <p *ngIf="hasOrders">
+      <span *ngIf="hasActiveFilters && displayedOrders.length !== orders.length">
+        {{ displayedOrders.length }} sipariş ({{ orders.length }} toplam)
+      </span>
+      <span *ngIf="!hasActiveFilters || displayedOrders.length === orders.length">
+        {{ displayedOrders.length }} siparişiniz bulunuyor
+      </span>
+    </p>
+  </div>
+
+  <!-- Görünüm seçeneği ve Filtreler -->
+  <div class="controls-section" *ngIf="hasOrders && !isLoading">
+    <!-- Filtreler -->
+    <app-orders-filter
+      [filters]="filters"
+      [viewMode]="viewMode"
+      (filtersChange)="onFiltersChange($event)"
+      (clearFilters)="onClearFilters()"
+      (viewModeChange)="onToggleView()">
+    </app-orders-filter>
+  </div>
+
+  <!-- Yükleniyor durumu -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Siparişleriniz yükleniyor...</p>
+  </div>
+
+  <!-- Hata durumu -->
+  <div class="error-state" *ngIf="error && !isLoading">
+    <div class="error-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="#e74c3c" stroke-width="2" fill="#e74c3c" opacity="0.1"/>
+        <line x1="15" y1="9" x2="9" y2="15" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="9" x2="15" y2="15" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Bir Hata Oluştu</h2>
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="onRetryLoad()">
+      Tekrar Dene
+    </button>
+  </div>
+
+  <!-- Sipariş listesi -->
+  <div class="orders-list" [class.grid-view]="viewMode === 'grid'" *ngIf="!isLoading && !error && hasOrders && displayedOrders.length > 0">
+    <app-order-card
+      *ngFor="let order of displayedOrders; trackBy: trackByOrderId"
+      [order]="order"
+      [currentUserEmail]="currentUserEmail"
+      [viewMode]="viewMode"
+      (viewDetail)="onViewOrderDetail($event)">
+    </app-order-card>
+  </div>
+
+  <!-- Sipariş yoksa -->
+  <div class="empty-state" *ngIf="!isLoading && !error && (!hasOrders || (hasActiveFilters && displayedOrders.length === 0))">
+    <div class="empty-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 3H5L5.4 5M7 13H17L21 5H5.4M7 13L5.4 5M7 13L4.7 15.3C4.3 15.7 4.6 16.3 5.1 16.3H17M17 13V17C17 18.1 16.1 19 15 19H9C7.9 19 7 18.1 7 17V13M17 13H7" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2 *ngIf="!hasOrders">Henüz Siparişiniz Yok</h2>
+    <h2 *ngIf="hasOrders && hasActiveFilters && displayedOrders.length === 0">Filtre Sonucu Bulunamadı</h2>
+    <p *ngIf="!hasOrders">İlk siparişinizi vermek için alışverişe başlayın.</p>
+    <p *ngIf="hasOrders && hasActiveFilters && displayedOrders.length === 0">Belirttiğiniz kriterlere uygun sipariş bulunamadı. Filtreleri değiştirmeyi deneyin.</p>
+    <button class="btn btn-primary" *ngIf="!hasOrders" (click)="onNavigateToShop()">
+      Alışverişe Başla
+    </button>
+    <button class="btn btn-secondary" *ngIf="hasOrders && hasActiveFilters && displayedOrders.length === 0" (click)="onClearFilters()">
+      Filtreleri Temizle
+    </button>
+  </div>
+</div>

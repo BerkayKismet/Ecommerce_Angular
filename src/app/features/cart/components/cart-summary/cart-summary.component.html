@@ -1,0 +1,55 @@
+<div class="cart-summary">
+  <div class="summary-header">
+    <h3>Sipariş Özeti</h3>
+    <span class="item-count">{{ items.length }} ürün</span>
+  </div>
+
+  <div class="summary-content">
+    <div class="summary-row">
+      <span class="summary-label">Ara Toplam</span>
+      <span class="summary-value">{{ subtotal | number:'1.2-2' }} TL</span>
+    </div>
+
+    <div class="summary-row" *ngIf="discount > 0">
+      <span class="summary-label discount-label">İndirim</span>
+      <span class="summary-value discount-value">-{{ discount | number:'1.2-2' }} TL</span>
+    </div>
+
+    <div class="summary-row">
+      <span class="summary-label">Kargo</span>
+      <span class="summary-value" [class.free-shipping]="shippingCost === 0">
+        {{ shippingCost === 0 ? 'Ücretsiz' : (shippingCost | number:'1.2-2') + ' TL' }}
+      </span>
+    </div>
+
+    <div class="summary-divider"></div>
+
+    <div class="summary-row total-row">
+      <span class="summary-label">Toplam</span>
+      <span class="summary-value total-value">{{ total | number:'1.2-2' }} TL</span>
+    </div>
+
+    <div class="free-shipping-info" *ngIf="remainingForFreeShipping > 0">
+      <div class="shipping-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="freeShippingProgress"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary-actions">
+    <button class="checkout-btn" 
+            [disabled]="items.length === 0"
+            (click)="onCheckout()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Siparişi Tamamla
+    </button>
+    
+    <button class="continue-shopping-btn" routerLink="/products">
+      Alışverişe Devam Et
+    </button>
+  </div>
+</div>

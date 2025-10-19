@@ -1,0 +1,103 @@
+<div class="order-card" [class.grid-mode]="viewMode === 'grid'">
+  <div class="order-header">
+    <div class="order-number">
+      <span class="label">Sipariş No:</span>
+      <span class="value">{{ order.order_number }}</span>
+    </div>
+    <div class="order-date">
+      <span class="label">Tarih:</span>
+      <span class="value">{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+    </div>
+    <div class="order-status">
+      <span class="status-badge" [class]="getStatusClass()">
+        {{ getStatusText() }}
+      </span>
+    </div>
+  </div>
+
+  <div class="order-body">
+    <div class="order-summary">
+      <div class="summary-item">
+        <span class="label">Ürün Sayısı:</span>
+        <span class="value">{{ getOrderItemsCount() }} adet</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Ara Toplam:</span>
+        <span class="value">{{ order.subtotal | currency:'TRY':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Kargo:</span>
+        <span class="value">{{ order.shipping_fee | currency:'TRY':'symbol':'1.2-2' }}</span>
+      </div>
+      <div class="summary-item total">
+        <span class="label">Toplam:</span>
+        <span class="value">{{ order.total_price | currency:'TRY':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- Ürün listesi -->
+    <div class="order-items" *ngIf="order.order_items && order.order_items.length > 0">
+      <h4>Sipariş Edilen Ürünler:</h4>
+      <ng-container *ngIf="viewMode === 'list'">
+        <div class="order-item" *ngFor="let item of order.order_items; let isLast = last">
+          <div class="item-info">
+            <span class="product-name">{{ item.product_name }}</span>
+            <span class="variant-name" *ngIf="item.variant_name"> - {{ item.variant_name }}</span>
+          </div>
+          <div class="item-details">
+            <span class="quantity">{{ item.quantity }} adet</span>
+            <span class="price">{{ (item.price_at_purchase * item.quantity) | currency:'TRY':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="viewMode === 'grid'">
+        <div class="order-items-summary">
+          <span class="first-product">{{ order.order_items[0].product_name }}</span>
+          <span class="more-items" *ngIf="order.order_items.length > 1">
+            +{{ order.order_items.length - 1 }} ürün daha
+          </span>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- Kargo bilgisi -->
+    <div class="shipping-info" *ngIf="(order.shipping_company || order.tracking_code) && viewMode === 'list'">
+      <h4>Kargo Bilgileri:</h4>
+      <div class="shipping-details">
+        <span *ngIf="order.shipping_company" class="shipping-company">
+          <strong>Kargo Firması:</strong> {{ order.shipping_company }}
+        </span>
+        <span *ngIf="order.tracking_code" class="tracking-code">
+          <strong>Takip Kodu:</strong> {{ order.tracking_code }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Teslimat adresi -->
+    <div class="delivery-address">
+      <h4>Teslimat Adresi:</h4>
+      <div class="address-info">
+        <div class="customer-info" *ngIf="order.guest_name || order.user_id">
+          <strong>Alıcı:</strong> 
+          <span>{{ getCustomerName() }}</span>
+        </div>
+        <div class="customer-phone" *ngIf="order.guest_phone && viewMode === 'list'">
+          <strong>Telefon:</strong> {{ order.guest_phone }}
+        </div>
+        <div class="address-line" *ngIf="viewMode === 'list'">
+          <strong>Adres:</strong> {{ order.address_line }}
+        </div>
+        <div class="address-location">
+          <strong>Konum:</strong>
+          {{ getFullAddress() }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="order-actions">
+    <button class="btn btn-outline" (click)="onViewDetail()">
+      Detayları Görüntüle
+    </button>
+  </div>
+</div>

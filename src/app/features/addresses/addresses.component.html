@@ -1,0 +1,157 @@
+<!-- Loading State -->
+<div *ngIf="loading" class="addresses-loading">
+  <div class="loading-spinner"></div>
+  <p>Adresler yükleniyor...</p>
+</div>
+
+<!-- Main Addresses Content -->
+<div *ngIf="!loading" class="addresses-page">
+  <!-- Page Header Removed -->
+
+  <!-- Addresses Content -->
+  <div class="container addresses-content">
+    <!-- Address Section -->
+    <div class="addresses-section card-modern">
+      <div class="section-header">
+        <h3>
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/>
+          </svg>
+          Kayıtlı Adreslerim
+        </h3>
+        <div class="address-count">{{ addresses.length }} adres</div>
+      </div>
+
+      <div *ngIf="addresses.length === 0" class="empty-state">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+        </svg>
+        <h4>Henüz adres eklenmemiş</h4>
+        <p>Hızlı teslimat için adres bilgilerinizi ekleyin</p>
+      </div>
+
+      <div class="addresses-grid">
+        <div *ngFor="let address of addresses" class="address-card">
+          <div class="address-header">
+            <div class="address-title">
+              <svg class="address-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor"/>
+              </svg>
+              <span>{{ address.address_name }}</span>
+              <span class="default-badge" *ngIf="address.is_default">Varsayılan</span>
+            </div>
+            <div class="address-actions">
+              <button class="action-btn edit-btn" (click)="editAddress(address)" title="Adresi Düzenle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/>
+                </svg>
+                <span>Düzenle</span>
+              </button>
+              <button class="action-btn delete-btn" (click)="deleteAddress(address.id)" title="Adresi Sil">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/>
+                </svg>
+                <span>Sil</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="address-content">
+            <div class="address-details">
+              <!-- Adres Açıklaması -->
+              <div class="address-detail-item address-line-item">
+                <span class="detail-label">Adres Açıklaması:</span>
+                <span class="detail-value address-line">{{ address.address_line }}</span>
+              </div>
+              
+              <!-- Konum Bilgileri -->
+              <div class="address-detail-item">
+                <span class="detail-label">İl:</span>
+                <span class="detail-value">{{ address.province_name }}</span>
+              </div>
+              
+              <div class="address-detail-item">
+                <span class="detail-label">İlçe:</span>
+                <span class="detail-value">{{ address.district_name }}</span>
+              </div>
+              
+              <div class="address-detail-item">
+                <span class="detail-label">Mahalle:</span>
+                <span class="detail-value">{{ address.neighbourhood_name }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="address-footer">
+            <button class="set-default-btn" (click)="setDefaultAddress(address.id)" *ngIf="!address.is_default">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+              </svg>
+              Varsayılan Yap
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Address Form -->
+    <div class="add-address-section card-modern">
+      <div class="section-header">
+        <h3>{{ addressFormModel.id ? 'Adres Düzenle' : 'Yeni Adres Ekle' }}</h3>
+      </div>
+      
+      <form (ngSubmit)="onAddressSubmit()" #addressForm="ngForm" class="address-form">
+        <div class="form-row">
+          <div class="form-field">
+            <label>Adres Başlığı</label>
+            <input name="address_name" [(ngModel)]="addressFormModel.address_name" placeholder="Ev, İş, vb." required />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>Adres Detayı</label>
+          <textarea name="address_line" [(ngModel)]="addressFormModel.address_line" placeholder="Sokak, apartman, daire no..." rows="3" required></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>İl</label>
+            <select name="province_id" [(ngModel)]="addressFormModel.province_id" (change)="onProvinceChange()" required>
+              <option value="" disabled>İl Seçiniz</option>
+              <option *ngFor="let province of provinces" [value]="province.id">{{ province.name }}</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>İlçe</label>
+            <select name="district_id" [(ngModel)]="addressFormModel.district_id" (change)="onDistrictChange()" [disabled]="!addressFormModel.province_id" required>
+              <option value="" disabled>İlçe Seçiniz</option>
+              <option *ngFor="let district of districts" [value]="district.id">{{ district.name }}</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Mahalle</label>
+            <select name="neighbourhood_id" [(ngModel)]="addressFormModel.neighbourhood_id" [disabled]="!addressFormModel.district_id" required>
+              <option value="" disabled>Mahalle Seçiniz</option>
+              <option *ngFor="let neighbourhood of neighbourhoods" [value]="neighbourhood.id">{{ neighbourhood.name }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="modern-btn primary">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/>
+            </svg>
+            {{ addressFormModel.id ? 'Güncelle' : 'Ekle' }}
+          </button>
+          <button type="button" class="modern-btn secondary" (click)="resetAddressForm()" *ngIf="addressFormModel.id">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/>
+            </svg>
+            Vazgeç
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

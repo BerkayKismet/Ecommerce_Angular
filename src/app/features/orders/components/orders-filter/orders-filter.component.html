@@ -1,0 +1,72 @@
+<div class="orders-filter">
+  <div class="filter-section">
+    <!-- Görünüm Toggle -->
+    <div class="view-toggle">
+      <button 
+        class="view-btn" 
+        [class.active]="viewMode === 'list'"
+        (click)="onToggleView()"
+        title="Liste Görünümü">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 5H21V7H3V5ZM3 10H21V12H3V10ZM3 15H21V17H3V15ZM3 20H21V22H3V20Z" fill="currentColor"/>
+        </svg>
+        Liste
+      </button>
+      <button 
+        class="view-btn" 
+        [class.active]="viewMode === 'grid'"
+        (click)="onToggleView()"
+        title="Izgara Görünümü">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 3H11V11H3V3ZM13 3H21V11H13V3ZM3 13H11V21H3V13ZM13 13H21V21H13V13Z" fill="currentColor"/>
+        </svg>
+        Izgara
+      </button>
+    </div>
+
+    <div class="filter-group">
+      <label for="status-filter" class="filter-label">Sipariş Durumu:</label>
+      <select 
+        id="status-filter"
+        class="filter-select"
+        [value]="filters.status || ''"
+        (change)="onStatusChange($any($event.target).value)">
+        <option *ngFor="let option of statusOptions" [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label class="filter-label">Tarih Aralığı:</label>
+      <div class="date-range">
+        <input 
+          type="date"
+          class="filter-input"
+          title="Başlangıç tarihi"
+          [value]="filters.dateRange?.startDate || ''"
+          (change)="onDateRangeChange($any($event.target).value, filters.dateRange?.endDate || '')">
+        <span class="date-separator"> - </span>
+        <input 
+          type="date"
+          class="filter-input"
+          title="Bitiş tarihi"
+          [value]="filters.dateRange?.endDate || ''"
+          (change)="onDateRangeChange(filters.dateRange?.startDate || '', $any($event.target).value)">
+      </div>
+    </div>
+
+    <div class="filter-actions">
+      <button 
+        type="button"
+        class="btn btn-clear"
+        *ngIf="hasActiveFilters()"
+        (click)="onClearFilters()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Filtreleri Temizle
+      </button>
+    </div>
+  </div>
+</div>

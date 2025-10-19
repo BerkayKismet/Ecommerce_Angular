@@ -1,0 +1,219 @@
+<div class="order-detail-container">
+  <!-- Yükleniyor durumu -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Sipariş detayları yükleniyor...</p>
+  </div>
+
+  <!-- Hata durumu -->
+  <div class="error-state" *ngIf="error && !isLoading">
+    <div class="error-icon">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="#e74c3c" stroke-width="2" fill="#e74c3c" opacity="0.1"/>
+        <line x1="15" y1="9" x2="9" y2="15" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+        <line x1="9" y1="9" x2="15" y2="15" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h2>Sipariş Bulunamadı</h2>
+    <p>{{ error }}</p>
+    <div class="error-actions">
+      <button class="btn btn-primary" (click)="goToHome()">
+        Ana Sayfaya Dön
+      </button>
+    </div>
+  </div>
+
+  <!-- Sipariş detayları -->
+  <div class="order-detail-content" *ngIf="order && !isLoading && !error">
+    <!-- Sayfa başlığı -->
+    <div class="page-header">
+      <div class="header-content">
+        <h1>Sipariş Detayları</h1>
+        <div class="order-number">
+          <span class="label">Sipariş No:</span>
+          <span class="value">{{ order.order_number }}</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" (click)="goToShopping()">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 3H5L5.4 5M7 13H17L21 5H5.4M7 13L5.4 5M7 13L4.7 15.3C4.3 15.7 4.6 16.3 5.1 16.3H17M17 13V17C17 18.1 16.1 19 15 19H9C7.9 19 7 18.1 7 17V13M17 13H7" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          Alışverişe Devam
+        </button>
+        <button class="btn btn-secondary" (click)="goToOrders()" *ngIf="!isGuest">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" fill="currentColor"/>
+          </svg>
+          Tüm Siparişlerim
+        </button>
+      </div>
+    </div>
+
+    <!-- Sipariş özeti kartı -->
+    <div class="order-summary-card">
+      <div class="card-header">
+        <h2>Sipariş Özeti</h2>
+        <div class="status-badge" [class]="'status-' + order.status">
+          {{ getStatusText(order.status) }}
+        </div>
+      </div>
+      
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="label">Sipariş Tarihi:</span>
+          <span class="value">{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Ürün Sayısı:</span>
+          <span class="value">{{ getOrderItemsCount() }} adet</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Ara Toplam:</span>
+          <span class="value">{{ order.subtotal | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Kargo Ücreti:</span>
+          <span class="value">{{ order.shipping_fee | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+        <div class="summary-item total">
+          <span class="label">Toplam Tutar:</span>
+          <span class="value">{{ order.total_price | currency:'TRY':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- İki sütunlu layout -->
+    <div class="detail-grid">
+      <!-- Sol sütun -->
+      <div class="left-column">
+        <!-- Sipariş edilen ürünler -->
+        <div class="info-card">
+          <h3>Sipariş Edilen Ürünler</h3>
+          <div class="order-items" *ngIf="order.order_items && order.order_items.length > 0; else noOrderItems">
+            <div class="order-item" *ngFor="let item of order.order_items">
+              <div class="item-info">
+                <h4>{{ item.product_name }}</h4>
+                <p *ngIf="item.variant_name" class="variant">{{ item.variant_name }}</p>
+                <p *ngIf="item.sku" class="sku">SKU: {{ item.sku }}</p>
+              </div>
+              <div class="item-details">
+                <div class="quantity">{{ item.quantity }} adet</div>
+                <div class="price">{{ item.price_at_purchase | currency:'TRY':'symbol':'1.2-2' }}</div>
+                <div class="total">{{ (item.price_at_purchase * item.quantity) | currency:'TRY':'symbol':'1.2-2' }}</div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noOrderItems>
+            <div class="no-items-message">
+              <p>Bu siparişe ait ürün bilgileri yüklenemedi.</p>
+              <p><small>Debug: {{ order.order_items | json }}</small></p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Kargo bilgileri -->
+        <div class="info-card" *ngIf="order.shipping_company || order.tracking_code">
+          <h3>Kargo Bilgileri</h3>
+          <div class="shipping-info">
+            <div class="info-row" *ngIf="order.shipping_company">
+              <span class="label">Kargo Şirketi:</span>
+              <span class="value">{{ order.shipping_company }}</span>
+            </div>
+            <div class="info-row" *ngIf="order.tracking_code">
+              <span class="label">Takip Kodu:</span>
+              <span class="value tracking-code">{{ order.tracking_code }}</span>
+            </div>
+            <div class="tracking-note" *ngIf="order.tracking_code">
+              <p><strong>Not:</strong> Kargo takip kodunuzu kullanarak sevkiyat durumunuzu kargo şirketinin web sitesinden takip edebilirsiniz.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ sütun -->
+      <div class="right-column">
+        <!-- Teslimat adresi -->
+        <div class="info-card">
+          <h3>Teslimat Adresi</h3>
+          <div class="address-info">
+            <div class="customer-name" *ngIf="getCustomerName()">
+              <strong>{{ getCustomerName() }}</strong>
+            </div>
+            <div class="address-location">
+              <p>{{ getFullAddress() }}</p>
+              <p>{{ order.address_line }}</p>
+            </div>
+            <div class="contact-info">
+              <p *ngIf="order.guest_phone">
+                <strong>Telefon:</strong> {{ order.guest_phone }}
+              </p>
+              <p *ngIf="order.guest_email">
+                <strong>E-posta:</strong> {{ order.guest_email }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sipariş durum detayları -->
+        <div class="info-card">
+          <h3>Sipariş Durumu</h3>
+          <div class="status-info">
+            <div class="current-status">
+              <span class="status-badge large" [class]="'status-' + order.status">
+                {{ getStatusText(order.status) }}
+              </span>
+            </div>
+            <div class="status-timeline">
+              <div class="timeline-item" [class.completed]="['processing', 'shipped', 'delivered'].includes(order.status)">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                  <h4>Sipariş Alındı</h4>
+                  <p>{{ order.created_at | date:'dd/MM/yyyy HH:mm' }}</p>
+                </div>
+              </div>
+              <div class="timeline-item" [class.completed]="['shipped', 'delivered'].includes(order.status)">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                  <h4>Hazırlanıyor</h4>
+                  <p *ngIf="['shipped', 'delivered'].includes(order.status)">Sipariş hazırlandı</p>
+                  <p *ngIf="!['shipped', 'delivered'].includes(order.status)">Sipariş hazırlanıyor</p>
+                </div>
+              </div>
+              <div class="timeline-item" [class.completed]="['delivered'].includes(order.status)">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                  <h4>Kargoya Verildi</h4>
+                  <p *ngIf="order.status === 'delivered'">Ürün kargoya verildi</p>
+                  <p *ngIf="order.status === 'shipped'">Ürün kargoya verildi</p>
+                  <p *ngIf="!['shipped', 'delivered'].includes(order.status)">Kargo aşamasında değil</p>
+                </div>
+              </div>
+              <div class="timeline-item" [class.completed]="order.status === 'delivered'">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                  <h4>Teslim Edildi</h4>
+                  <p *ngIf="order.status === 'delivered'">Sipariş teslim edildi</p>
+                  <p *ngIf="order.status !== 'delivered'">Henüz teslim edilmedi</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bilgilendirme notu -->
+    <div class="info-notice">
+      <div class="notice-content">
+        <h3>Önemli Bilgiler</h3>
+        <ul>
+          <li>Sipariş durumunuz hakkında e-posta ile bilgilendirileceksiniz.</li>
+          <li *ngIf="isGuest">Misafir sipariş olarak verilen bu siparişi takip edebilmek için sipariş numaranızı kaydedin.</li>
+          <li *ngIf="order.tracking_code">Kargo takip kodunuzu kullanarak sevkiyat durumunuzu takip edebilirsiniz.</li>
+          <li>Herhangi bir sorunuz olduğunda müşteri hizmetlerimizle iletişime geçebilirsiniz.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

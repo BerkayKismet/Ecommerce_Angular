@@ -1,0 +1,416 @@
+<div class="auth-outer-container">
+  <!-- Logo Section -->
+  <div class="logo-section">
+    <button type="button" class="logo-btn" (click)="navigateToHome()">
+      <img src="/BerkayShop logo.png" alt="BerkayShop" class="logo">
+    </button>
+  </div>
+
+  <div class="auth-container">
+
+    <!-- Auth Form -->
+    <form class="auth-form" (ngSubmit)="onSubmit()" #authForm="ngForm" *ngIf="!isResetMode">
+      <!-- Email Field -->
+      <div class="form-group">
+        <label for="email">E-posta Adresi</label>
+        <div class="input-group" [class.error]="emailErrors.length > 0 && email">
+          <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/>
+            <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <input 
+            type="email" 
+            id="email"
+            [(ngModel)]="email" 
+            name="email" 
+            placeholder="ornek@email.com"
+            (input)="onEmailInput($event)"
+            [class.invalid]="emailErrors.length > 0 && email"
+            required 
+            autocomplete="email" />
+        </div>
+        <div class="field-errors" *ngIf="emailErrors.length > 0 && email">
+          <span *ngFor="let error of emailErrors" class="error-text">{{ error }}</span>
+        </div>
+      </div>
+
+      <!-- Register Fields -->
+      <div *ngIf="!isLogin" class="register-fields">
+        <div class="name-row">
+          <div class="form-group">
+            <label for="name">Ad</label>
+            <div class="input-group" [class.error]="nameErrors.length > 0 && name">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <input 
+                type="text" 
+                id="name"
+                [(ngModel)]="name" 
+                name="name" 
+                placeholder="Adınız"
+                (blur)="validateName()"
+                (input)="validateName()"
+                [class.invalid]="nameErrors.length > 0 && name"
+                required 
+                autocomplete="given-name" />
+            </div>
+            <div class="field-errors" *ngIf="nameErrors.length > 0 && name">
+              <span *ngFor="let error of nameErrors" class="error-text">{{ error }}</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="surname">Soyad</label>
+            <div class="input-group" [class.error]="surnameErrors.length > 0 && surname">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2"/>
+                <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <input 
+                type="text" 
+                id="surname"
+                [(ngModel)]="surname" 
+                name="surname" 
+                placeholder="Soyadınız"
+                (blur)="validateSurname()"
+                (input)="validateSurname()"
+                [class.invalid]="surnameErrors.length > 0 && surname"
+                required 
+                autocomplete="family-name" />
+            </div>
+            <div class="field-errors" *ngIf="surnameErrors.length > 0 && surname">
+              <span *ngFor="let error of surnameErrors" class="error-text">{{ error }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Telefon Numarası</label>
+          <div class="input-group" [class.error]="phoneErrors.length > 0 && phone_number">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" stroke="currentColor" stroke-width="2"/>
+            </svg>              <input 
+                type="tel" 
+                id="phone"
+                [(ngModel)]="phone_number" 
+                name="phone_number" 
+                placeholder="5XX XXX XX XX"
+                (input)="formatPhoneNumber($event)"
+                [class.invalid]="phoneErrors.length > 0 && phone_number"
+                required 
+                autocomplete="tel" />
+          </div>
+          <div class="field-errors" *ngIf="phoneErrors.length > 0 && phone_number">
+            <span *ngFor="let error of phoneErrors" class="error-text">{{ error }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password">Şifre</label>
+        <div class="input-group" [class.error]="passwordErrors.length > 0 && password">
+          <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="16" r="1" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="password"
+            [(ngModel)]="password" 
+            name="password" 
+            placeholder="Şifrenizi girin"
+            (input)="onPasswordInput($event)"
+            [class.invalid]="passwordErrors.length > 0 && password"
+            required 
+            autocomplete="current-password" />
+          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()" aria-label="Şifreyi Göster/Gizle">
+            <svg *ngIf="showPassword; else eyeOffIcon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <ng-template #eyeOffIcon>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" stroke-width="2"/>
+                <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </ng-template>
+          </button>
+        </div>
+        <div class="field-errors" *ngIf="passwordErrors.length > 0 && password">
+          <span *ngFor="let error of passwordErrors" class="error-text">{{ error }}</span>
+        </div>
+        
+        <!-- Password Strength Indicator -->
+        <div class="password-strength" *ngIf="!isLogin && password">
+          <div class="strength-bar">
+            <div class="strength-fill" [class]="getPasswordStrengthClass()"></div>
+          </div>
+          <span class="strength-text">{{ getPasswordStrengthText() }}</span>
+        </div>
+      </div>
+
+      <!-- Login Options -->
+      <div class="form-options" *ngIf="isLogin">
+        <button type="button" class="forgot-password" (click)="openForgotPassword()">
+          Şifremi unuttum
+        </button>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="loading">
+        <div class="btn-content">
+          <svg *ngIf="loading" class="loading-spinner" width="20" height="20" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="2" fill="none" opacity="0.5"/>
+          </svg>
+          <span>{{ loading ? 'Lütfen bekleyin...' : (isLogin ? 'Giriş Yap' : 'Hesap Oluştur') }}</span>
+        </div>
+      </button>
+
+      <!-- Error Message -->
+      <div *ngIf="error" class="error-message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+          <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        {{ error }}
+      </div>
+      <div *ngIf="showAllFieldsWarning" class="error-message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+          <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        Tüm bilgileri girin.
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="success-message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2"/>
+          <polyline points="22,4 12,14.01 9,11.01" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        {{ successMessage }}
+      </div>
+    </form>
+
+    <!-- Password Reset Form -->
+    <form class="auth-form reset-form" (ngSubmit)="onResetPasswordSubmit()" #resetForm="ngForm" *ngIf="isResetMode">
+      <div class="reset-header">
+        <h2>Yeni Şifre Oluştur</h2>
+        <p>Hesabınız için yeni bir şifre oluşturun.</p>
+      </div>
+
+      <!-- New Password Field -->
+      <div class="form-group">
+        <label for="newPassword">Yeni Şifre</label>
+        <div class="input-group" [class.error]="newPasswordErrors.length > 0 && newPassword">
+          <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="16" r="1" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <input 
+            [type]="showPassword ? 'text' : 'password'" 
+            id="newPassword"
+            [(ngModel)]="newPassword" 
+            name="newPassword" 
+            placeholder="Yeni şifrenizi girin"
+            (input)="onNewPasswordInput($event)"
+            [class.invalid]="newPasswordErrors.length > 0 && newPassword"
+            required 
+            autocomplete="new-password" />
+          <button type="button" class="password-toggle" (click)="togglePasswordVisibility()" aria-label="Şifreyi Göster/Gizle">
+            <svg *ngIf="showPassword; else eyeOffIcon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <ng-template #eyeOffIcon>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" stroke="currentColor" stroke-width="2"/>
+                <line x1="1" y1="1" x2="23" y2="23" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </ng-template>
+          </button>
+        </div>
+        <div class="field-errors" *ngIf="newPasswordErrors.length > 0 && newPassword">
+          <span *ngFor="let error of newPasswordErrors" class="error-text">{{ error }}</span>
+        </div>
+        
+        <!-- Password Strength Indicator -->
+        <div class="password-strength" *ngIf="newPassword">
+          <div class="strength-bar">
+            <div class="strength-fill" [class]="getNewPasswordStrengthClass()"></div>
+          </div>
+          <span class="strength-text">{{ getNewPasswordStrengthText() }}</span>
+        </div>
+      </div>
+
+      <!-- Confirm Password Field -->
+      <div class="form-group">
+        <label for="confirmPassword">Şifre Tekrarı</label>
+        <div class="input-group" [class.error]="confirmPasswordErrors.length > 0 && confirmPassword">
+          <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="16" r="1" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <input 
+            type="password" 
+            id="confirmPassword"
+            [(ngModel)]="confirmPassword" 
+            name="confirmPassword" 
+            placeholder="Şifrenizi tekrar girin"
+            (input)="onConfirmPasswordInput($event)"
+            [class.invalid]="confirmPasswordErrors.length > 0 && confirmPassword"
+            required 
+            autocomplete="new-password" />
+        </div>
+        <div class="field-errors" *ngIf="confirmPasswordErrors.length > 0 && confirmPassword">
+          <span *ngFor="let error of confirmPasswordErrors" class="error-text">{{ error }}</span>
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="loading">
+        <div class="btn-content">
+          <svg *ngIf="loading" class="loading-spinner" width="20" height="20" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+            <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="2" fill="none" opacity="0.5"/>
+          </svg>
+          <span>{{ loading ? 'Şifre güncelleniyor...' : 'Şifreyi Güncelle' }}</span>
+        </div>
+      </button>
+
+      <!-- Error Message -->
+      <div *ngIf="error" class="error-message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+          <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+          <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        {{ error }}
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="successMessage" class="success-message">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2"/>
+          <polyline points="22,4 12,14.01 9,11.01" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        {{ successMessage }}
+      </div>
+    </form>
+
+    <!-- Toggle Mode - Moved above social login -->
+    <div class="auth-toggle" *ngIf="!isResetMode">
+      <p>
+        {{ isLogin ? 'Henüz hesabınız yok mu?' : 'Zaten hesabınız var mı?' }}
+        <button type="button" class="toggle-btn" (click)="toggleMode()">
+          {{ isLogin ? 'Kayıt Ol' : 'Giriş Yap' }}
+        </button>
+      </p>
+    </div>
+
+    <!-- Social Login Section - Moved below toggle -->
+    <div class="social-login" *ngIf="isLogin && !isResetMode">
+      <!-- Divider -->
+      <div class="divider">
+        <span>veya</span>
+      </div>
+
+      <!-- Social buttons -->
+      <div class="social-buttons">
+        <button type="button" class="social-btn google-btn" (click)="signInWithGoogle()" [disabled]="loading">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          Google ile Giriş Yap
+        </button>
+
+        <button type="button" class="social-btn facebook-btn" (click)="signInWithFacebook()" [disabled]="loading">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+          Facebook ile Giriş Yap
+        </button>
+
+        <button type="button" class="social-btn apple-btn" (click)="signInWithApple()" [disabled]="loading">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path fill="#000000" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/>
+          </svg>
+          Apple ile Giriş Yap
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div class="modal-overlay" *ngIf="showForgotPassword" (click)="closeForgotPasswordModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <!-- Header removed as requested -->
+      <div class="modal-body">
+        <p>E-posta adresinizi girin, şifre sıfırlama bağlantısını size gönderelim.</p>
+        
+        <!-- Reset Error Message -->
+        <div *ngIf="resetError" class="error-message">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <line x1="15" y1="9" x2="9" y2="15" stroke="currentColor" stroke-width="2"/>
+            <line x1="9" y1="9" x2="15" y2="15" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          {{ resetError }}
+        </div>
+
+        <!-- Reset Success Message -->
+        <div *ngIf="resetSuccess" class="success-message">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke="currentColor" stroke-width="2"/>
+            <polyline points="22,4 12,14.01 9,11.01" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          {{ resetSuccess }}
+        </div>
+
+        <div class="form-group">
+          <label for="resetEmail">E-posta Adresi</label>
+          <div class="input-group">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/>
+              <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <input 
+              type="email" 
+              id="resetEmail"
+              [(ngModel)]="resetEmail" 
+              placeholder="E-posta adresiniz"
+              class="reset-email-input"
+              (keyup.enter)="sendPasswordReset()"
+              [disabled]="loadingReset">
+          </div>
+        </div>
+        
+        <button 
+          type="button" 
+          class="reset-btn" 
+          (click)="sendPasswordReset()" 
+          [disabled]="loadingReset || !resetEmail">
+          <div class="btn-content">
+            <svg *ngIf="loadingReset" class="loading-spinner" width="20" height="20" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+              <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="2" fill="none" opacity="0.5"/>
+            </svg>
+            <span>{{ loadingReset ? 'Gönderiliyor...' : 'Sıfırlama Bağlantısı Gönder' }}</span>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,4 @@
+<!-- src/app/app.html -->
+<app-header [user$]="user$" *ngIf="!isAuthPage"></app-header>
+<router-outlet></router-outlet>
+<app-footer *ngIf="!isAuthPage"></app-footer>

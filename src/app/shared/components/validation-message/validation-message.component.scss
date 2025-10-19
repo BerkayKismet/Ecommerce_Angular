@@ -1,0 +1,18 @@
+.validation-message {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: #dc2626;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  line-height: 1rem;
+
+  &__icon {
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  span {
+    flex: 1;
+  }
+}

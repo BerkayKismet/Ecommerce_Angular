@@ -1,0 +1,441 @@
+<nav class="header-nav">
+  <a routerLink="/" class="logo-link">
+    <img src="/BerkayShop%20logo.png" alt="BerkayShop Logo" class="logo-img" />
+  </a>
+  <div class="category-menu-wrapper" [class.active]="showCategories">
+    <button class="oval-btn" (click)="toggleCategories(); $event.stopPropagation()">
+      <div class="hamburger-icon">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      Kategoriler
+    </button>
+    <div *ngIf="showCategories" 
+         class="category-dropdown modern-dropdown below-btn-dropdown"
+         (click)="$event.stopPropagation()">
+      <div class="category-panels">
+        <ng-container *ngFor="let stack of categoryStack; let i = index">
+          <div class="category-panel" [class.active]="i === categoryStack.length - 1">
+            <div class="category-list">
+              <div *ngFor="let category of stack.categories" 
+                   class="category-item modern-item" 
+                   (click)="selectCategory(category, i); $event.stopPropagation()">
+                <div class="category-dot"></div>
+                <span class="category-name">{{ category.name }}</span>
+                <svg class="arrow-icon" *ngIf="category.hasSubcategories" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+  <a routerLink="/cart" class="cart-btn oval-btn">
+    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7 20c.828 0 1.5.672 1.5 1.5S7.828 23 7 23s-1.5-.672-1.5-1.5S6.172 20 7 20zm10 0c.828 0 1.5.672 1.5 1.5S17.828 23 17 23s-1.5-.672-1.5-1.5S16.172 20 17 20zM7.16 17h9.69c.7 0 1.31-.46 1.48-1.13l2.24-8.37A1.5 1.5 0 0 0 19.13 6H6.21l-.94-2.36A1 1 0 0 0 4.34 3H2.5a.5.5 0 0 0 0 1h1.36l3.6 9.02-1.35 2.45A1.5 1.5 0 0 0 7.16 17zm10.97-9.5a.5.5 0 0 1 .48.65l-2.24 8.37a.5.5 0 0 1-.48.36H7.16a.5.5 0 0 1-.44-.74l1.35-2.45h7.98a.5.5 0 0 0 0-1H8.5l-2.7-6.75h13.33z" fill="currentColor"/>
+    </svg>
+    Sepetim
+  </a>
+  <a routerLink="/order-tracking" class="track-order-btn oval-btn">
+    Siparişim Nerede?
+  </a>
+  <div style="display: flex; flex: 1"></div>
+  <ng-container *ngIf="user$ | async as user; else guestLinks">
+    <div class="profile-menu-wrapper" [class.active]="showProfileMenu">
+      <button class="oval-btn right-btn profile-toggle-btn" (click)="toggleProfileMenu(); $event.stopPropagation()">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.31 0-10 1.66-10 5v3h20v-3c0-3.34-6.69-5-10-5z" fill="currentColor"/>
+        </svg>
+        <span>Hesabım</span>
+        <svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 10l5 5 5-5z" fill="currentColor"/>
+        </svg>
+      </button>
+      <div *ngIf="showProfileMenu" 
+           class="profile-dropdown modern-dropdown below-btn-dropdown"
+           (click)="$event.stopPropagation()">
+        <div class="profile-menu-items">
+          <a routerLink="/orders" class="profile-menu-item modern-item" (click)="closeProfileMenu()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.11 0 2-.9 2-2V5c0-1.1-.89-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" fill="currentColor"/>
+            </svg>
+            <span>Siparişlerim</span>
+          </a>
+          <div class="menu-divider"></div>
+          <a routerLink="/addresses" class="profile-menu-item modern-item" (click)="closeProfileMenu()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"/>
+            </svg>
+            <span>Adreslerim</span>
+          </a>
+          <div class="menu-divider"></div>
+          <a routerLink="/profile" class="profile-menu-item modern-item" (click)="closeProfileMenu()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.31 0-10 1.66-10 5v3h20v-3c0-3.34-6.69-5-10-5z" fill="currentColor"/>
+            </svg>
+            <span>Profil Bilgilerim</span>
+          </a>
+          <div class="menu-divider"></div>
+          <button class="profile-menu-item modern-item" (click)="signOut(); closeProfileMenu()">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.59L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" fill="currentColor"/>
+            </svg>
+            <span>Çıkış Yap</span>
+          </button>
+          
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  <ng-template #guestLinks>
+    <a routerLink="/auth" class="login-link oval-btn">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.31 0-10 1.66-10 5v3h20v-3c0-3.34-6.69-5-10-5z" fill="currentColor"/>
+      </svg>
+      Giriş / Kayıt
+    </a>
+  </ng-template>
+</nav>
+<style>
+.category-menu-wrapper {
+  position: relative;
+  display: inline-block;
+}
+.below-btn-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  z-index: 2000;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+}
+
+/* Profile menu wrapper */
+.profile-menu-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+/* Profile toggle button */
+.profile-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Transition efektleri kaldırıldı */
+}
+
+.profile-toggle-btn .dropdown-arrow {
+  width: 16px;
+  height: 16px;
+  /* Transition efektleri kaldırıldı */
+  opacity: 0.7;
+}
+
+.profile-menu-wrapper.active .profile-toggle-btn {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.profile-menu-wrapper.active .dropdown-arrow {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* Profile dropdown */
+.profile-dropdown {
+  right: 0;
+  left: auto;
+  min-width: 240px;
+  box-shadow: 
+    0 24px 70px rgba(0,0,0,0.18),
+    0 8px 24px rgba(0,0,0,0.1),
+    0 0 0 1px rgba(255,255,255,0.15);
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #ffffff;
+  backdrop-filter: blur(24px);
+}
+
+/* Profile menu items */
+.profile-menu-items {
+  padding: 12px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 20px;
+  color: #111827;
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  position: relative;
+  border-left: 3px solid transparent;
+  background: transparent;
+}
+
+.profile-menu-item .icon-svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  opacity: 1;
+  color: #374151;
+}
+
+.profile-menu-item span {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #111827;
+}
+
+/* Profile menu item hover efektleri kaldırıldı */
+
+/* Menu divider */
+.menu-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #d1d5db 20%, #d1d5db 80%, transparent 100%);
+  margin: 8px 16px;
+}
+.category-icon {
+  font-size: 1.2em;
+  margin-right: 6px;
+}
+
+/* Hamburger menu ikonu */
+.hamburger-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-right: 8px;
+}
+
+.hamburger-icon span {
+  width: 16px;
+  height: 2px;
+  background-color: #f8fafc; /* $text-color ile aynı */
+  border-radius: 1px;
+  /* Transition efektleri kaldırıldı */
+}
+
+/* Hamburger icon hover efektleri kaldırıldı */
+
+/* Kategoriler açıkken hamburger animasyonu */
+.category-menu-wrapper.active .hamburger-icon span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.category-menu-wrapper.active .hamburger-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.category-menu-wrapper.active .hamburger-icon span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+.modern-dropdown {
+  border-radius: 16px;
+  box-shadow: 
+    0 20px 60px rgba(0,0,0,0.15),
+    0 4px 16px rgba(0,0,0,0.08),
+    0 0 0 1px rgba(255,255,255,0.1);
+  border: 1px solid rgba(0,0,0,0.06);
+  margin-top: 12px;
+  padding: 0;
+  overflow: visible;
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #ffffff;
+  backdrop-filter: blur(20px);
+  max-width: calc(100vw - 40px);
+}
+
+/* Kaydırma çubuğunu gizle */
+.modern-dropdown::-webkit-scrollbar {
+  display: none;
+}
+.modern-dropdown {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+@keyframes fadeIn {
+  from { 
+    opacity: 0; 
+    transform: translateY(-12px) scale(0.95); 
+    filter: blur(4px);
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0) scale(1); 
+    filter: blur(0px);
+  }
+}
+.category-panels {
+  display: flex;
+  min-height: 400px;
+  max-height: 500px;
+  width: fit-content;
+  max-width: calc(100vw - 80px);
+  overflow: visible;
+}
+
+/* Kategori panelleri için kaydırma çubuğunu gizle */
+.category-panels::-webkit-scrollbar {
+  display: none;
+}
+.category-panels {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.category-panel {
+  width: 250px;
+  min-width: 200px;
+  max-width: 300px;
+  border-right: 1px solid #e3e8ee;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  animation: slideIn 0.15s ease-out;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.category-panel:last-child {
+  border-right: none;
+}
+.category-panel.active {
+  background: #f9fbff;
+}
+.category-list {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+  overflow-y: auto;
+  flex: 1;
+}
+.modern-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: #374151;
+  border: none;
+  background: none;
+  position: relative;
+  overflow: hidden;
+  will-change: background-color, color;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  margin: 2px 6px;
+}
+
+.modern-item:hover {
+  background: rgba(59, 130, 246, 0.08);
+  color: #1e40af;
+  transform: translateX(2px);
+}
+
+.category-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.category-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0.6;
+  color: #6b7280;
+}
+
+.modern-item:hover .category-icon {
+  opacity: 0.8;
+  color: #3b82f6;
+}
+
+.arrow-icon {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: #9ca3af;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.modern-item:hover .arrow-icon {
+  color: #3b82f6;
+  transform: translateX(2px);
+}
+
+/* Mobil uyumluluk */
+@media (max-width: 768px) {
+  .below-btn-dropdown {
+    left: -50px;
+    max-width: calc(100vw - 20px);
+  }
+  .profile-dropdown {
+    right: -10px;
+    min-width: 200px;
+  }
+  .profile-menu-item {
+    padding: 16px 18px;
+    font-size: 0.9rem;
+  }
+  .profile-toggle-btn span {
+    display: none;
+  }
+  .category-panels {
+    min-height: 300px;
+    max-height: 400px;
+  }
+  .category-panel {
+    width: 240px;
+    min-width: 240px;
+    max-width: 240px;
+  }
+  .modern-item {
+    padding: 10px 16px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .below-btn-dropdown {
+    left: -20px;
+    max-width: calc(100vw - 10px);
+  }
+  .category-panels {
+    flex-direction: column;
+    min-height: auto;
+    max-height: 400px;
+    width: 100%;
+    overflow-y: auto; /* Mobilde ana container kaydırılabilir */
+    overflow-x: hidden;
+  }
+  .category-panel {
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e3e8ee;
+    height: auto; /* Yüksekliği içeriğe göre ayarla */
+    max-height: none; /* Maksimum yükseklik kısıtlamasını kaldır */
+  }
+  .category-panel .category-list {
+    overflow-y: hidden; /* İç kaydırmayı kaldır */
+    height: auto;
+  }
+  .category-panel:last-child {
+    border-bottom: none;
+  }
+}
+</style>
